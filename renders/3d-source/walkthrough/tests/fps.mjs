@@ -1,0 +1,6 @@
+// real frame rate in each part: node fps.mjs [phone]
+import {open} from './t.mjs';const ph=process.argv[2]=='phone';
+const {p,b,log}=await open(ph?{phone:true}:{w:1440,h:810});
+const f=async(n,ms=3000)=>{const r=await p.evaluate(ms=>new Promise(ok=>{let n=0,t0=performance.now(),l=t0,mx=0;const k=t=>{const q=performance.now();mx=Math.max(mx,q-l);l=q;n++;q-t0>ms?ok([(n/(q-t0)*1000).toFixed(0),mx.toFixed(0)]):requestAnimationFrame(k)};requestAnimationFrame(k)}),ms);console.log(n.padEnd(16),r[0]+' fps, slowest frame '+r[1]+' ms, calls',await p.evaluate(()=>HOUSE.S.calls+' tris '+HOUSE.S.tris))};
+await f('opening flight',6500);await p.waitForTimeout(1200);await f('picker',4000);await p.evaluate(()=>HOUSE.chooseFloor(2));await f('enter floor 2',6800);await f('dollhouse');await p.evaluate(()=>HOUSE.dive('living'));await f('dive',3400);await f('living room');await p.evaluate(()=>HOUSE.jump('fbal'));await f('front balcony');await p.evaluate(()=>HOUSE.toBuilding());await f('back',3000);await p.evaluate(()=>HOUSE.chooseFloor(0));await f('enter ground',6800);await p.evaluate(()=>HOUSE.dive('xuv'));await f('dive',3400);await f('parking');await p.evaluate(()=>HOUSE.jump('street'));await p.waitForTimeout(700);await f('street');
+console.log([...new Set(log)].slice(0,8).join('\n'));await b.close();process.exit(0)

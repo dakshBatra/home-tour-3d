@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Local Claude Code preview config (points at a temporary folder)
+.claude/
+
+# Original architect drawings: their title block has the plot address and phone numbers
+Rajesh Batra-*ELECT.pdf

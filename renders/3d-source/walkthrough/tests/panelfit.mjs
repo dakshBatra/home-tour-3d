@@ -1,0 +1,18 @@
+import {open} from './t.mjs';
+// Menus and on-screen controls at phone, tablet and desktop sizes: nothing may overlap the menu bar or run off the screen.
+const SZ=[['ph',390,664],['ph',375,560],['ph',956,376],['ph',844,340],['ph',667,325],['ph',956,330],['ph',640,300],['ph',768,1024],['ph',1024,768],['pc',1280,720],['pc',1100,450]];
+let bad=0;
+for(const[k,w,h]of SZ){const{p,b,S,log}=await open({q:'?fixed&hold',w,h,phone:k=='ph',dpr:1});
+ const r=await p.evaluate(async()=>{HOUSE.enter(null,2);await new Promise(r=>setTimeout(r,300));const R=e=>{if(!e)return null;const q=e.getBoundingClientRect(),c=getComputedStyle(e);return q.width&&q.height&&c.visibility!='hidden'&&c.display!='none'&&+c.opacity>.05?q:null},W=innerWidth,H=innerHeight,hit=(a,b)=>a&&b&&a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1,off=q=>q&&(q.left<-1||q.top<-1||q.right>W+1||q.bottom>H+1),out=[];
+  const hud=['bar','mapbox','label','pad','padr'];const rs=Object.fromEntries(hud.map(i=>[i,R(document.getElementById(i))]));
+  {const fl=document.getElementById('floor'),ft=fl.textContent;fl.textContent='Ground floor';const sp=[...document.querySelectorAll('#mapfoot span')].filter(e=>e.offsetParent);if(sp.some(e=>e.getClientRects().length>1)||new Set(sp.map(e=>Math.round(e.getBoundingClientRect().top))).size>1)out.push('minimap caption wraps');fl.textContent=ft}
+  for(let i=0;i<hud.length;i++){if(off(rs[hud[i]]))out.push(hud[i]+' offscreen');for(let j=i+1;j<hud.length;j++)if(hit(rs[hud[i]],rs[hud[j]]))out.push(hud[i]+'/'+hud[j])}
+  if(matchMedia('(pointer:coarse)').matches){if(!rs.pad||!rs.padr)out.push('walk pad not shown');const t=document.getElementById('toast');t.textContent='Push the round pad to walk: up goes forward, down steps back, left and right turn. Drag the screen to look around. Tap a door or drawer to open it.';t.classList.add('show');await new Promise(r=>setTimeout(r,450));const q=R(t);for(const i of hud)if(hit(q,rs[i]))out.push('hint/'+i);if(off(q))out.push('hint offscreen');t.classList.remove('show')}
+  for(const id of['p-jump','p-floor','p-light','p-views']){document.querySelector(`[data-p=${id}]`).click();await new Promise(r=>setTimeout(r,350));const q=R(document.getElementById(id));if(!q)out.push(id+' not shown');else{if(hit(q,rs.bar))out.push(id+'/bar');if(off(q))out.push(id+' offscreen '+Math.round(q.top)+'..'+Math.round(q.bottom))}document.querySelector(`[data-p=${id}]`).click();await new Promise(r=>setTimeout(r,250))}
+  HOUSE.doll(true);for(let i=0;i<25;i++){HOUSE.step(.05);HOUSE.draw(.05)}await new Promise(r=>setTimeout(r,600));const wb=R(document.getElementById('whobox')),b2=R(document.getElementById('bar'));if(!wb)out.push('doll panel not shown');else{if(hit(wb,b2))out.push('doll panel/bar');if(off(wb))out.push('doll panel offscreen')}
+  for(const id of['p-jump','p-floor','p-light','p-views']){document.querySelector(`[data-p=${id}]`).click();await new Promise(r=>setTimeout(r,350));const q=R(document.getElementById(id)),w2=R(document.getElementById('whobox'));if(hit(q,w2))out.push('doll '+id+'/info panel');if(hit(q,b2))out.push('doll '+id+'/bar');document.querySelector(`[data-p=${id}]`).click();await new Promise(r=>setTimeout(r,250))}
+  if(!R(document.getElementById('whobox')))out.push('info panel did not come back');
+  return out},);
+ if(r.length)bad++;console.log(`${w}x${h} ${k}:`,r.length?'BAD '+r.join(', '):'ok',log.length?' LOG '+log.join('; ').slice(0,200):'');
+ await p.evaluate(async()=>{document.querySelector('[data-p=p-jump]').click();await new Promise(r=>setTimeout(r,400))});await p.screenshot({path:`${S}/shots/panel_${w}x${h}.jpg`,type:'jpeg',quality:70});await b.close()}
+console.log(bad?`${bad} sizes with overlaps`:'all menus clear');process.exit(0)

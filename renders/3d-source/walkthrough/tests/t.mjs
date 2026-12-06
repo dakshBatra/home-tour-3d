@@ -1,0 +1,8 @@
+import {createRequire} from 'module'; import os from 'os';
+const require=createRequire(os.homedir()+'/reels-tools/anidoodle-reels/'); const {chromium}=require('playwright-core');
+import {fileURLToPath} from 'url'; import {mkdirSync} from 'fs';
+// PAGE=/path/to/index.html picks the page to test (default: the one build.sh writes). Pictures go to OUT (default: tests/out)
+const S=process.env.OUT||fileURLToPath(new URL('./out',import.meta.url)),PAGE=process.env.PAGE||fileURLToPath(new URL('../index.html',import.meta.url)); mkdirSync(S+'/shots',{recursive:true});
+export async function open(o={}){const b=await chromium.launch({executablePath:os.homedir()+'/.cache/hyperframes/chrome/chrome-headless-shell/mac_arm-158.0.8127.88/chrome-headless-shell-mac-arm64/chrome-headless-shell',args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--enable-webgl','--no-sandbox']});
+ const c=await b.newContext(o.phone?{viewport:{width:o.w||390,height:o.h||844},deviceScaleFactor:o.dpr||2,isMobile:true,hasTouch:true,offline:true}:{viewport:{width:o.w||1280,height:o.h||720},deviceScaleFactor:1,offline:true});const p=await c.newPage();const log=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))log.push(m.type()+': '+m.text().slice(0,400))});p.on('pageerror',e=>log.push('PAGEERROR '+e.stack?.slice(0,800)));p.on('request',r=>{if(!/^(file|blob|data):/.test(r.url()))log.push('NETWORK '+r.url())});
+ const t=Date.now();await p.goto('file://'+encodeURI(o.file||PAGE)+(o.q||'?fixed'));await p.waitForFunction('window.READY',null,{timeout:120000,polling:200});const r=await p.evaluate('String(window.READY)');return{b,p,log,ms:Date.now()-t,r,S}}

@@ -1,0 +1,1 @@
+cd /private/tmp/claude-501/s/113142626573/scratchpad/shots; for k in ${(s:,:)1}; do ffmpeg -v error -y -i ${k}_f.png -i ${k}_s.png -i ${k}_n.png -i ${k}_r.png -filter_complex "[0][1]hstack[a];[2][3]hstack[b];[a][b]vstack" ${k}_sheet.jpg; done
