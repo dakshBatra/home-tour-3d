@@ -4,12 +4,15 @@ A five-level family house, turned from 2D floor plans into a 3D walkthrough you 
 
 **Open it:** https://dakshbatra.github.io/home-tour-3d/
 
+**Second version, with an open plan 4th floor:** https://dakshbatra.github.io/home-tour-3d/open-plan/ (the same house, but the 4th floor has no Bedroom-1 and no wall between the living room and the theatre: one big area with a lounge, a breakfast bar and a curtain that can close the theatre off). See [The open plan version](#the-open-plan-version-of-the-4th-floor) below.
+
 It is one 29 MB file, so give it a moment on a phone. You can also download `index.html` and double-click it: it works offline, with no server and no installation.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole walkthrough in one file |
-| `renders/` | Stills of every room, walkthrough screenshots, and the 4th floor drawing |
+| `index.html` | The whole walkthrough in one file (main version) |
+| `open-plan/index.html` | The same, with the open plan 4th floor (32 MB). Its source is on the `open-plan` branch |
+| `renders/` | Stills of every room, walkthrough screenshots, and the 4th floor drawings (main and open plan) |
 | `renders/3d-source/` | Blender models and Python scripts, the viewer source, and the test scripts |
 | `AI-3D-Ghar-Guide.pdf` | A step-by-step guide (in Hinglish) to making one of these yourself |
 
@@ -205,9 +208,33 @@ Doors: main 3'9", both bedrooms 3'6", store 3'3", toilets 2'9", showers and lift
 
 ## The 42 stills
 
-- `renders/walkthrough_previews/`: 17 pictures taken in the walkthrough: the building at dusk, the theatre, and 12 of the new ground floor (the Crysta outside, the front setback, the three cars, the inverter and meters, the drawing room, the bedroom, both toilets, the rear setback and the dollhouse). `ground_floor_overview.jpg` puts 12 ground floor views on one page.
+- `renders/walkthrough_previews/`: 21 pictures taken in the walkthrough. 18 to 21 are the open plan version of the 4th floor. The others: the building at dusk, the theatre, and 12 of the new ground floor (the Crysta outside, the front setback, the three cars, the inverter and meters, the drawing room, the bedroom, both toilets, the rear setback and the dollhouse). `ground_floor_overview.jpg` puts 12 ground floor views on one page.
 - `renders/drawings/4th_floor_home_theatre.pdf`: the 2D drawing of the 4th floor, made from the first floor drawing. Sheet 1 is the whole floor with the theatre (no store or washing area), snack bar and theatre electrical points. Sheet 2 is the theatre on its own at a larger size, with a section through the three rows of seats. The PNGs are pictures of the two sheets.
 - `renders/full_house/` has the 42 stills from the corrected model: 9 ft false ceiling, no round dining lift, 2560 × 1440.
+
+## The open plan version of the 4th floor
+
+`open-plan/index.html` (online at https://dakshbatra.github.io/home-tour-3d/open-plan/) is the whole walkthrough again. Floors 1 to 3 and the ground floor are the same as the main version; only the 4th floor differs.
+
+On the 4th floor there is no Bedroom-1 and no wall between the living room and the theatre. The kitchen, living and dining, lounge and theatre are one big area. Bedroom-1 is a **lounge** (13'2" × 19'0") with two sofas, two armchairs, a round marble coffee table, side tables, a floor lamp and a rug, open to the living room and to the front balcony slider. The wall between the kitchen and Bedroom-1 is gone too: the kitchen's right-hand counter is a **peninsula** with walnut flutes on its back and a marble **breakfast bar** with three stools on the lounge side. Dressing room 1 is the way from the lounge to Toilet 1. Where the wall between the living room and the theatre stood, a **blackout curtain** on a ceiling track under a walnut pelmet can close the theatre off. It is shown open, drawn back to both ends. One onyx floor runs from the kitchen through the lounge and the living room to the theatre carpet.
+
+Everything else on the 4th floor is as in the main version: the theatre with 11 recliners, the snack bar, Toilet 2 and the rear balcony. In the walkthrough the lounge is a stop in the guided tour and a name in the dollhouse, and the Rooms menu has it on the 4th floor.
+
+**Assumptions in this version**
+
+- The 4th floor living room has no TV. Its TV wall and the panelled wall behind the sofa stood on the walls that are gone, so a low walnut console with a few objects stands where the TV was. Tell me if you want a TV, for example on a stand or in the lounge.
+- The lounge furniture, the breakfast bar and its three stools are my design.
+- The kitchen's upper cupboards and microwave on the removed wall are gone, and the peninsula has a low 6" splash. The tall unit at its end stays and goes up to the ceiling.
+- The theatre curtain is shown open and cannot be closed in the walkthrough.
+- The false ceiling runs flush across where the removed walls were.
+
+**Check with your architect:** the walls of Bedroom-1 (to the kitchen and to the living room) and the wall between the living room and the theatre are removed. Check none of them is load-bearing, and whether a beam will show where they were.
+
+**Drawing:** `renders/drawings/4th_floor_open_plan.pdf`, with pictures of its two sheets (`4th_floor_open_plan_sheet1.png`, `4th_floor_open_plan_theatre_sheet2.png`). **Pictures from the walkthrough:** `renders/walkthrough_previews/18_*` to `21_*`.
+
+**Tests of this version:** 45 of 45 layout checks (the open plan, the lounge, walking where the walls were, clicking "Lounge" in the dollhouse, and Bedroom-1 with its walls back on the 3rd floor), the 29 click-and-key checks, all tours (12 stops on the 4th floor, the lounge included), the stairs and lift, the dollhouse and menu fits, the walk pad at three sizes, scripted visitors on laptop and phone, and 60 pictures a second on the open plan at laptop and phone size. Its sharper 4th floor light needs about 60 MB more graphics memory on a phone than the main version.
+
+**Source:** the `open-plan` branch of this repository. `theatre/open4.py` builds the lounge, the peninsula, the console and the curtain, and the viewer swaps in the 4th floor kitchen, living room and lounge.
 
 ## Source
 
