@@ -1,4 +1,4 @@
-// checks of the redesign: 4th floor theatre; ground floor to the new drawing (rooms, doors, gates, cars)
+// checks of the redesign: 4th floor theatre and open plan; ground floor to the new drawing (rooms, doors, gates, cars)
 import {open} from './t.mjs';
 const {p,b,log,S}=await open({w:1280,h:720,q:'?fixed&hold'});const w=t=>p.waitForTimeout(t),R=[];const ok=(n,c,x='')=>{R.push((c?'PASS ':'FAIL ')+n+(x?'  ['+x+']':''));};
 const sh=async n=>{await p.evaluate(()=>{for(let i=0;i<6;i++)HOUSE.draw(.05)});await w(120);await p.screenshot({path:`${S}/shots/rd_${n}.jpg`,type:'jpeg',quality:86})};
@@ -20,8 +20,21 @@ await p.evaluate(()=>{HOUSE.lookTo(-9.8,50.2,12,40,-.05)});await w(400);await sh
 await p.evaluate(()=>{HOUSE.lookTo(12.0,39.2,16.5,41.5,-.05)});await w(400);await sh('theatre_bar');
 await p.evaluate(()=>{HOUSE.lookTo(16,48,16,53,-.1)});await w(400);ok('toilet2 still there on 4',await st('room')=='toilet2');
 await p.evaluate(()=>HOUSE.doll());await w(2500);await sh('doll4');ok('doll 4',await st('mode')=='doll');
+ok('dollhouse cuts the ceilings off the open plan too',await p.evaluate(()=>['living','kitchen','bed1'].every(r=>['lm','vc','tr','ta'].every(q=>HOUSE.ROOM[r].x4[q].defines.CLIP==1))));
+await p.click('#tags button[data-r="lounge"]');await w(4200);ok('Lounge name in the dollhouse walks in',await st('mode,room,floor')=='walk,bed1,4'&&!log.some(l=>l.startsWith('PAGEERROR')),await st('mode,room,floor')+' '+log.filter(l=>l.startsWith('PAGEERROR')).length);
+// open plan on 4: Bedroom-1 is a lounge, no walls round it and none between the living room and the theatre
+await p.evaluate(()=>{HOUSE.undoll();HOUSE.jump('lounge')});await w(1500);ok('lounge jump',await st('room,floor')=='bed1,4',await st('room,floor,x,y'));await sh('open_lounge');
+ok('4th floor copies of the living room, kitchen and lounge shown',await p.evaluate(()=>['living','kitchen','bed1'].every(r=>{const c=HOUSE.ROOM[r].g.children;return c.some(m=>m.userData.f4&&m.visible)&&!c.some(m=>m.userData.f4===false&&m.visible)})));
+ok('no bedroom furniture, bedroom doors or peninsula wall cupboards on 4',await p.evaluate(()=>{const M=Object.values(HOUSE.MOV),g=M.filter(m=>m.room=='bed1'&&m.label!='Balcony door'||['Master bedroom door','Bedroom-2 door'].includes(m.label)||m.room=='kitchen'&&m.kind=='cab'&&m.c.x>-1.9&&m.c.z>4.5);return g.length>10&&g.every(m=>!m.g.visible)&&M.find(m=>m.label=='Balcony door'&&m.room=='bed1').g.visible}));
+ok('can walk where the walls were',await p.evaluate(()=>HOUSE.dist(-.2,16.5)>.8&&HOUSE.dist(10.5,19.2)>.6&&HOUSE.dist(0,35.56)>.8&&HOUSE.dist(-6,35.56)>.8),await p.evaluate(()=>[HOUSE.dist(-.2,16.5),HOUSE.dist(10.5,19.2),HOUSE.dist(0,35.56),HOUSE.dist(-6,35.56)].map(v=>v.toFixed(2)).join(' ')));
+ok('open between living room, lounge, kitchen and theatre',await p.evaluate(()=>{const P=HOUSE.PRT();return P.some(q=>q[0]=='living'&&q[1]=='bed1')&&P.some(q=>q[0]=='living'&&q[1]=='theatre'&&q[2]===undefined)&&P.some(q=>q[0]=='kitchen'&&q[1]=='bed1'&&q[2]===undefined)}));
+await p.evaluate(()=>{HOUSE.lookTo(6.0,2.2,1.5,40,-.04)});await w(500);await sh('open_to_theatre');ok('room in the lounge',await st('room')=='bed1');
+await p.evaluate(()=>{HOUSE.lookTo(5.2,23.2,4.5,4,-.06)});await w(500);await sh('open_to_lounge');ok('room by the console',await st('room')=='living');
+await p.evaluate(()=>{HOUSE.lookTo(9.5,48.6,-3,22,-.06)});await w(500);await sh('open_from_theatre');
+await p.evaluate(()=>{HOUSE.lookTo(-8.0,9.0,9,12,-.06)});await w(500);await sh('open_kitchen');ok('room in the kitchen',await st('room')=='kitchen');
 await p.evaluate(()=>{HOUSE.undoll();HOUSE.setFloor(3,true);HOUSE.lookTo(.2,39.6,7.5,48)});await w(800);ok('bed2 back on 3',await st('room')=='bed2'&&await p.evaluate(()=>HOUSE.ROOM.bed2.g.visible&&!HOUSE.ROOM.theatre.g.visible));await sh('bed2_f3');
 await p.evaluate(()=>{HOUSE.lookTo(-6,40,-10,41)});await w(300);ok('store back on 3',await st('room')=='store'&&await p.evaluate(()=>HOUSE.ROOM.store.g.visible&&HOUSE.dist(-7.4,45.9)<.4));
+ok('Bedroom-1 and its walls back on 3',await p.evaluate(()=>{const c=HOUSE.ROOM.bed1.g.children;return !c.some(m=>m.userData.f4&&m.visible)&&c.some(m=>m.userData.f4===false&&m.visible)&&Object.values(HOUSE.MOV).find(m=>m.label=='Wardrobe').g.visible&&HOUSE.dist(5,19.2)<.4&&HOUSE.dist(0,35.56)<.4}),await p.evaluate(()=>[HOUSE.dist(5,19.2),HOUSE.dist(0,35.56)].map(v=>v.toFixed(2)).join(' ')));
 // ground floor, new drawing: 3 cars inside, drawing room, bedroom, 2 toilets, rear setback, Crysta outside
 await p.evaluate(()=>{HOUSE.setFloor(0,true);HOUSE.useGrid(0);HOUSE.jump('gyard')});await w(1500);ok('front setback',await st('room')=='gyard',await st('x,y,z'));await sh('g_setback');
 for(const[k,r]of[['crysta','street'],['xuv','gpark'],['xev','gpark'],['hycross','gpark'],['util','gpark'],['gdrg','gdrg'],['groom','groom'],['gbath','gbath'],['grear','grear'],['gwc','gwc']]){await p.evaluate(k=>HOUSE.jump(k),k);await w(1400);ok('ground jump '+k,await st('room')==r,await st('room,x,y,z'));await sh('g_'+k)}

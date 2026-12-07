@@ -1,4 +1,4 @@
-# packs the 4th floor theatre into t_geo.bin / t_lmA.webp / t_lmB.webp / t_grid.bin / t_scr.webp / t_head.json
+# packs the 4th floor (theatre and the open living area) into t_geo.bin / t_lmA.webp / t_lmB.webp / t_grid.bin / t_scr.webp / t_head.json
 import bpy,sys,os,json,pickle,zlib,math,numpy as np
 A=sys.argv[sys.argv.index('--')+1:]; BK,PK,OUT,SCR=A[:4]; os.makedirs(OUT,exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
 Z=pickle.load(open(BK+'/geo.pkl','rb')); FIN,PAL,MATS,RECT,MV,RES=[Z[k] for k in('FIN','PAL','MATS','RECT','MV','RES')]; CH=pickle.load(open(BK+'/charts.pkl','rb'))
@@ -8,8 +8,9 @@ baked=np.array([not(PAL[m] is None or PAL[m]['es']>=1 or m in('mirror','glass2',
 # ---- vertex light
 VC={k:{l:np.zeros((len(g['pos']),3),'f4') for l in LAY} for k,g in FIN.items() if k[1]=='vc'}; got={k:np.zeros(len(FIN[k]['pos']),bool) for k in VC}
 for l in LAY:
-    ref,a=pickle.load(open(f'{BK}/{l}_vc0.pkl','rb')); a=np.nan_to_num(a)
-    for kk,vi,k in ref: VC[kk][l][vi]=a[k:k+len(vi)]; got[kk][vi]=True
+    for i in(0,1):                                                   # 1: inside the kitchen cupboards, baked with them open
+        ref,a=pickle.load(open(f'{BK}/{l}_vc{i}.pkl','rb')); a=np.nan_to_num(a)
+        for kk,vi,k in ref: VC[kk][l][vi]=a[k:k+len(vi)]; got[kk][vi]=True
 def edges(g): e=np.concatenate([g['idx'][:,[0,1]],g['idx'][:,[1,2]],g['idx'][:,[2,0]]]); return np.concatenate([e,e[:,::-1]])
 def lapl(e,c,it):
     n=len(c); w=np.bincount(e[:,0],minlength=n)[:,None]
@@ -30,7 +31,12 @@ for k in VC:
     fillv(e,VC[k],((VC[k]['lamp']+VC[k]['sky']).sum(1)>.003)|~baked[g['aux'][:,0]])
     for l in LAY: VC[k][l]=lapl(e,VC[k][l],2)
 # ---- lightmap
-LM={l:np.maximum(np.load(f'{BK}/{l}_lm0_dn.npy').astype('f4'),0) for l in LAY}
+LM={}
+for l in LAY:
+    a=np.load(f'{BK}/{l}_lm0_dn.npy').astype('f4'); b=np.load(f'{BK}/{l}_lm1_dn.npy').astype('f4')
+    for r,mv,ins,rm in CH:
+        if ins: x,y,w,h,_=r; a[max(0,y-3):y+h+3,max(0,x-3):x+w+3]=b[max(0,y-3):y+h+3,max(0,x-3):x+w+3]
+    LM[l]=np.maximum(a,0)
 def basis(h,w,deg): X,Y=np.meshgrid(np.linspace(-1,1,w),np.linspace(-1,1,h)); return np.stack([X**i*Y**j for i in range(deg+1) for j in range(deg+1-i)],-1).reshape(h*w,-1)
 def polyf(a,deg):
     h,w,_=a.shape; B=basis(h,w,deg); f=a.reshape(-1,3).astype('f8'); c=np.linalg.lstsq(B,f,rcond=None)[0]; p=(B@c).reshape(h,w,3); return np.clip(p,np.percentile(f,3,0),np.percentile(f,97,0)).astype('f4')
@@ -42,19 +48,22 @@ for r,mv,ins,rm in CH:
         d=LM[l][y:y+h,x:x+w].copy()
         if 12<=w*h<700 and min(w,h)>=4: p=polyf(d,2); s=np.sqrt(((lum(d)-lum(p))**2).mean())/max(lum(d).mean(),1e-5); d=p if s<.25 else d*.5+p*.5
         putc(l,r,d)
-acc={l:np.zeros(3) for l in LAY}; cnt=0
-for r,mv,ins,rm in CH:
-    x,y,w,h,_=r
-    if LM['lamp'][y:y+h,x:x+w].max()<.01: continue
-    cnt+=w*h
-    for l in LAY: acc[l]+=LM[l][y:y+h,x:x+w].reshape(-1,3).sum(0)
-mean={'theatre':{l:(acc[l]/max(cnt,1)).round(4).tolist() for l in LAY}}; print('MEAN',mean)
+mean={}
+for rr in('theatre','living','kitchen','bed1'):
+    acc={l:np.zeros(3) for l in LAY}; cnt=0
+    for r,mv,ins,rm in CH:
+        x,y,w,h,_=r
+        if rm!=rr or ins or LM['lamp'][y:y+h,x:x+w].max()<.01: continue
+        cnt+=w*h
+        for l in LAY: acc[l]+=LM[l][y:y+h,x:x+w].reshape(-1,3).sum(0)
+    mean[rr]={l:(acc[l]/max(cnt,1)).round(4).tolist() for l in LAY}
+print('MEAN',mean)
 for k,g in FIN.items():
     if k[1]!='vc': continue
     c=VC[k]; nb=~baked[g['aux'][:,0]]|~got[k]
-    for l in LAY: c[l][nb]=mean['theatre'][l]
+    for l in LAY: c[l][nb]=mean[k[0]][l]
     q=(g['aux'][:,0]==(MATS.index('door') if 'door' in MATS else -1))&(g['pos'][:,2]<7.3)          # door frames were baked with the doors shut
-    for l in LAY: c[l][q]=np.maximum(c[l][q],np.array(mean['theatre'][l])*.38)
+    for l in LAY: c[l][q]=np.maximum(c[l][q],np.array(mean[k[0]][l])*.38)
 # ---- palette: share the house and the ground floor entries, add only what is new
 HI={}
 for i,p in enumerate(H0['pal']): HI.setdefault(p['n'],i)
@@ -68,10 +77,10 @@ for i in sorted({int(i) for g in FIN.values() for i in np.unique(g['aux'][g['idx
     PALX.append(e)
 print('palette',B0,'+',len(PALX),[q['n'] for q in PALX]); assert B0+len(PALX)<=256
 for k,g in FIN.items(): g['aux'][:,0]=mp[g['aux'][:,0]]
-# ---- walking map of the 4th floor: the house map with the bedroom, dressing room, store and washing area cleared, then the theatre drawn in
+# ---- walking map of the 4th floor: the house map with the theatre rooms and the open living area cleared, then the 4th floor drawn in
 GX0,GY0,GS,GW,GH=H0['grid']; GW,GH=int(GW),int(GH); n=GW*GH; b=np.unpackbits(np.fromfile(PK+'/grid.bin','u1')); occ,tall,furn=[b[i*n:(i+1)*n].reshape(GH,GW).astype(bool) for i in range(3)]
 ix=lambda v,o:int(round((v-o)/GS))
-for x0,x1,y0,y1 in((-3.2,12.7,35.8,51.7),(-11.6,-3.2,35.8,52.1),(12.7,13.18,37.8,44.83),(13.18,20.08,37.43,44.83)):
+for x0,x1,y0,y1 in((-3.2,12.7,35.8,51.7),(-11.6,-3.2,35.8,52.1),(12.7,13.18,37.8,44.83),(13.18,20.08,37.43,44.83),(-11.6,13.1,.02,19.4),(-11.6,11.35,19.0,35.8)):
     for a in(occ,tall,furn): a[ix(y0,GY0):ix(y1,GY0),ix(x0,GX0):ix(x1,GX0)]=False
 CAR={int(mp[MATS.index('tcar')])}
 def raster(tri,z0,z1,img):
@@ -101,7 +110,7 @@ for k in sorted(FIN):
     put((nr+128).astype('u1').T.copy()); put(g['aux'][order][:,:3].astype('u1').T.copy())
     if k[1]=='lm': put(planes(np.round(g['uv'][order]*65535).astype('i8').T.ravel(),2))
     if k[1]=='vc': c=VC[k]; put(enc(c['lamp'][order]).T.copy()); put(np.stack([enc(lum(c[l][order])) for l in('sky','west','east')],1).T.copy())
-    GR.append(['theatre',k[1],len(order),len(I),off])
+    GR.append([k[0],k[1],len(order),len(I),off])
 open(OUT+'/t_geo.bin','wb').write(zlib.compress(bytes(blob),9)); print('blob',len(blob)>>10,'KB ->',os.path.getsize(OUT+'/t_geo.bin')>>10,'KB tris',sum(q[3] for q in GR)//3)
 def save(a,name,q):
     h,w=a.shape[:2]; im=bpy.data.images.new(name,w,h,alpha=False); im.colorspace_settings.name='Non-Color'; b=np.ones((h,w,4),'f4'); b[...,:3]=a[...,:3].astype('f4')/255; im.pixels.foreach_set(b.ravel()); im.update(); im.filepath_raw=f'{OUT}/{name}.webp'; im.file_format='WEBP'; im.save(filepath=f'{OUT}/{name}.webp',quality=q); print(name,os.path.getsize(f'{OUT}/{name}.webp')//1024,'KB')

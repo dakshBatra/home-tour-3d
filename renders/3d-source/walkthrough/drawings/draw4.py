@@ -1,5 +1,5 @@
-# 4th floor drawing: the architect's first floor sheet, with Bedroom-2 + Dress redrawn as the home theatre,
-# the round dining lift taken out, and a new title block. Sheet 2: the theatre at a larger scale, with a section.
+# 4th floor drawing: the architect's first floor sheet, with Bedroom-2 + Dress redrawn as the home theatre, Bedroom-1 as a lounge
+# open to the living room (no walls round it, none between the living room and the theatre), the round dining lift taken out, and a new title block. Sheet 2: the theatre at a larger scale, with a section.
 import zlib, math, sys, datetime
 from reportlab.pdfbase.pdfmetrics import stringWidth
 exec(open(sys.path[0]+'/geo.py').read())
@@ -88,7 +88,6 @@ def theatre(p,big=False,elec=True):
     for x,n,rec,_ in ROWS: row(x,n,rec)
     # fabric panels (posters and sconces between them) along both long walls
     p.col(FURN); p.w(.5)
-    for a in(-9.70,-7.64,-5.58,.75,2.81,4.87,6.93,8.99): p.rect(a,a+1.72,Y0+.03,Y0+.16)
     for a in(-9.70,-7.64,-5.58): p.rect(a,a+1.72,Y1-.16,Y1-.03)
     # rear speakers on the back wall
     p.col(BLK)
@@ -106,8 +105,10 @@ def theatre(p,big=False,elec=True):
     for x in(14.75,16.45): p.circle(x,AY0+1.95,.62)
     # projector (on the ceiling) and its throw to the screen
     p.col(BLK); p.w(.6); p.dash((4,2)); p.rect(6.25,7.55,SY-.75,SY+.75); p.dash((8,3)); p.col(LGRY); p.line(6.25,SY,X0+.4,SY); p.dash()
-    # entrance door (Bedroom-2 door kept), drawn open
-    p.col(FURN); p.w(.7); p.line(-3.0,35.67,-3.0,38.67); p.w(.45); p.arc(-3.0,35.67,3.0,0,90)
+    # open to the living room: blackout curtain on a ceiling track where the wall was, drawn open to both ends, walnut pelmet above
+    p.col(GRY); p.w(.5); p.dash((5,3)); p.rect(-11.0,11.13,35.30,35.82); p.dash((2,2)); p.line(-9.25,35.56,9.35,35.56); p.dash()
+    p.col(FURN); p.w(.6)
+    for a,b in((-10.95,-9.25),(9.35,11.07)): n=int((b-a)/.17); p.poly([(a+i*(b-a)/n,35.56+(.13 if i%2 else -.13)) for i in range(n+1)])
     # ---- ceiling, shown dashed: raised tray with fibre-optic stars, AC diffusers
     p.col(GRY); p.w(.5); p.dash((5,3)); bx0,bx1,by0,by1=X0+1.6,X1-1.6,Y0+6.2,Y1-1.6; p.rect(bx0,bx1,by0,by1); p.dash((1,3)); p.rect(bx0-.25,bx1+.25,by0-.25,by1+.25); p.dash((5,3))
     for a,b in((-8.6,-4.2),(.2,4.6),(5.4,9.8)): p.rect(a,b,40.35,40.62)
@@ -124,7 +125,6 @@ def theatre(p,big=False,elec=True):
     def dl(x,y): p.circle(x,y,.22); p.line(x-.16,y-.16,x+.16,y+.16); p.line(x-.16,y+.16,x+.16,y-.16)
     for x in(-9.4,-5.6,-1.8,2.0,5.8,9.6): dl(x,37.35)
     for x,y in((14.9,39.2),(14.9,42.6),(18.2,39.2),(18.2,42.6)): dl(x,y)
-    for x in(-7.81,-5.75,2.64,4.70,6.76,8.82): p.poly([(x+.26*math.cos(math.radians(a)),Y0+.26*math.sin(math.radians(a))) for a in range(0,181,15)],True,True)
     for x in(-7.81,-5.75): p.poly([(x+.26*math.cos(math.radians(a)),Y1+.26*math.sin(math.radians(a))) for a in range(180,361,15)],True,True)
     def sock(x,y,lab,ang=0):
         p.rect(x-.17,x+.17,y-.17,y+.17); p.line(x-.1,y,x+.1,y)
@@ -132,7 +132,7 @@ def theatre(p,big=False,elec=True):
     def sw(x,y,lab=''):
         p.rect(x-.3,x+.3,y-.12,y+.12,fill=True)
         if lab: p.text(lab,x,y+.32,7.5,'HB',PURP)
-    sw(.75,Y0+.12,'SB+DIMMER'); sw(13.5,AY0+.12,'SB')
+    sw(11.75,Y1-.12,'SB+DIMMER'); sw(13.5,AY0+.12,'SB')
     for y in(SY-1.6,SY+1.6): sock(X0+.25,y,'')
     p.text('AV SOCKETS + HDMI',X0+1.7,SY+4.4,7.5,'HB',PURP,'l')
     sock(6.9,SY+1.15,'PROJ. 6A + HDMI (CEILING)' if big else '',180)
@@ -142,6 +142,25 @@ def theatre(p,big=False,elec=True):
     p.text('SPK',X1-.8,45.9,7,'HB',PURP,'r'); p.text('SPK',X1-.8,50.1,7,'HB',PURP,'r')
     sock(AX1-.25,44.3,'16A',180); sock(AX1-.25,40.0,'6A',180); sock(AX1-.25,39.2,'6A',180)
     p.rect(-3.6,-1.4,Y1-.25,Y1-.05,fill=True); p.text('AC (HIGH WALL / DUCTED)',-2.5,Y1-.65,7,'HB',PURP)
+# ---------------------------------------------------------------- the open living area on the 4th floor (sheet 1)
+def lounge(p):
+    # lounge where Bedroom-1 was: rug, sofa against the panelled wall, a two-seater back to the living room, two armchairs, tables, plants
+    p.col(FUR2); p.w(.5); p.dash((3,2)); p.rect(4.4,12.75,5.0,15.95); p.dash()
+    p.col(FURN); p.w(.7); p.rect(10.25,12.95,6.6,14.2); p.line(12.49,6.6,12.49,14.2); p.rect(4.5,10.1,14.0,16.7); p.line(4.5,16.24,10.1,16.24)
+    for a,b in((6.6,9.13),(9.13,11.67),(11.67,14.2)): p.line(10.25,a,12.49,a) if a>6.6 else None
+    p.line(7.3,14.0,7.3,16.24)
+    for x,y in((5.3,6.0),(8.9,5.6)): p.circle(x,y,1.05)
+    p.circle(7.7,10.3,1.42); p.circle(11.6,15.5,.58); p.circle(11.6,5.85,.56); p.w(.5); p.circle(11.6,15.5,.3)
+    p.col(GRN); [p.circle(x,y,.5) for x,y in((12.4,18.4),(10.9,.95))]
+    # breakfast bar on the kitchen peninsula, three stools; tall fridge unit at its end
+    p.col(FURN); p.w(.7); p.rect(-.38,1.2,5.2,11.85)
+    for y in(6.1,8.5,10.9): p.circle(1.65,y,.5)
+    p.rect(-2.3,-.38,12.0,15.0); p.line(-2.3,12.0,-.38,15.0); p.line(-2.3,15.0,-.38,12.0)
+    # low walnut console where the living room's TV wall was
+    p.rect(1.3,9.7,19.6,20.8)
+    p.text('LOUNGE',6.9,3.0,16,'TB'); p.text("13'-2\"X19'-0\"",6.9,2.15,13,'TR'); p.text('OPEN TO LIVING ROOM, NO WALLS',6.9,17.75,7.5,'HB',FURN)
+    X,Y=p.tf(.45,8.5); p.text('BREAKFAST BAR',X,Y,7,'HB',FURN,'c',90,raw=True)
+    p.text('TALL UNIT',-1.34,13.4,6,'HB',FURN); p.text('LOW CONSOLE',5.5,20.05,7,'HB',FURN)
 # ---------------------------------------------------------------- sheet 1
 d=open(SRC,'rb').read(); s=d.index(b'stream',d.index(b'/Length'))+7
 L=int(d[d.index(b'/Length')+7:d.index(b'/Filter')].strip()); orig=zlib.decompress(d[s:s+L])
@@ -175,6 +194,11 @@ p.raw('1 1 1 rg 148.5 9.6 1360 108.9 re f')
 p.col(BLK); p.w(.72); p.line(-10.027,31.9,-10.027,35.2)
 # new wall that closes the old washing area off from the balcony
 p.line(-11.0,51.75,-3.63,51.75); p.line(-11.0,52.13,-3.63,52.13)
+# open plan: Bedroom-1 (everything in it), the wall and door to the kitchen, the wall to the living room and its dimensions, the wall to the theatre
+p.col((1,1,1)); p.w(.1); p.dash()
+for a,b,c,e in((0.04,13.09,0.04,18.96),(-.42,0.04,0.04,15.6),(-1.6,0.04,15.6,18.96),(-.42,11.34,18.96,21.5),(-10.96,11.09,35.34,35.79),(-2.34,-.36,12.0,15.6),(-1.0,-.4,19.4,21.6)): p.rect(a,b,c,e,fill=True,stroke=False)
+p.col(BLK); p.w(.72); p.line(-.38,0,-.38,15.5)
+lounge(p)
 theatre(p)
 p.text('HOME THEATRE',-6.45,46.5,16,'TB'); p.text("24'-4½\"X16'-0\"",-6.45,43.9,14,'TR')
 p.text('SNACK BAR',16.0,41.55,15,'TB'); p.text("7'-0\"X7'-6\"",16.0,40.95,13,'TR')
@@ -188,7 +212,7 @@ p.text('DRINKS FRIDGE',19.1,43.75,6.5,'HB',FURN)
 p.text('POPCORN',19.15,37.72,6,'HB',FURN); p.text('COFFEE',19.25,41.65,6,'HB',FURN)
 p.text('STAND-UP LEDGE + 2 STOOLS',15.6,AY0+.45,6.5,'HB',FURN)
 p.text('BLACKOUT CURTAINS',4.2,51.35,7,'HB',FURN)
-p.text('ACOUSTIC FABRIC PANELS + SCONCES',5.6,Y0+.55,7,'HB',FURN)
+p.text('CURTAIN TRACK (CURTAIN SHOWN OPEN)',0,36.15,7,'HB',FURN)
 # key dimensions inside the theatre
 dim(p,X0+.36,SY-SW/2,X0+.36,SY+SW/2,1.25,fi(SW)+' SCREEN',8,BLUE)
 dim(p,X0+.36,38.8,-.75,38.8,0,'FRONT ROW TO SCREEN '+fi(-.75-X0-.36),8,BLUE)
@@ -197,7 +221,7 @@ lx,ly=1318,1720
 p.raw('0 0 0 RG 0.6 w')
 def mt(t,y,size=9,font='H',c=BLK): p.text(t,lx,y,size,font,c,'l',raw=True)
 mt('4TH FLOOR: WHAT CHANGES',ly,11,'HB'); y=ly-18
-for t in('Bedroom-2, its Dress, the store and','the washing area are one home','theatre with a snack bar. The walls','between them are removed (to the','Dress only up to the toilet; a 4\'-2"','walnut ledge stands there). A new','wall shuts the old washing area off','from the balcony. Check that none','of the removed walls is load-bearing.','','The round lift in the dining area','is removed (as on every floor).','','Everything else is as the 1st floor:','Bedroom-1, kitchen, living, toilets,','both balconies.'):
+for t in('Bedroom-2, its Dress, the store and','the washing area are one home','theatre with a snack bar. A new','wall shuts the old washing area off','from the balcony.','','No Bedroom-1: it is a lounge. There','are no walls between the kitchen,','lounge, living room and theatre;','one open area. The kitchen\'s right','counter is a peninsula with a','breakfast bar. A blackout curtain on','a ceiling track can close the theatre','off. Dressing room 1 is the way to','Toilet 1. Check that none of the','removed walls is load-bearing.','','The round lift in the dining area','is removed (as on every floor).'):
     mt(t,y,8.5); y-=12
 y-=10; mt('THEATRE ELECTRICAL',y,11,'HB',PURP); y-=20
 def leg(draw,t):
@@ -221,7 +245,7 @@ p.raw('0 0 0 RG 0.9 w 148.5 9.6 m 1508.9 9.6 l S')
 for x in(560,1000,1240): p.raw(f'0.6 w {x} 9.6 m {x} 118.98 l S')
 p.raw('0.6 w 1000 64 m 1508.9 64 l S'); p.raw('0 0 0 RG 0.72 w 147.6 118.98 m 1508.94 118.98 l S 147.6 9 m 1509.12 9 l S')
 p.text('HOUSE OF DAKSH BATRA',354,74,30,'TB',BLK,'c',raw=True); p.text('Walkthrough companion drawing',354,46,11,'TR',(.3,.3,.3),'c',raw=True)
-p.text('FOURTH FLOOR PLAN',780,80,22,'TB',BLK,'c',raw=True); p.text('WITH HOME THEATRE',780,54,16,'TB',RED,'c',raw=True); p.text('Owner: Deepika Chachi',780,28,11,'TR',BLK,'c',raw=True)
+p.text('FOURTH FLOOR PLAN',780,80,22,'TB',BLK,'c',raw=True); p.text('OPEN PLAN WITH HOME THEATRE',780,54,16,'TB',RED,'c',raw=True); p.text('Owner: Deepika Chachi',780,28,11,'TR',BLK,'c',raw=True)
 def tb(l,v,x,y): p.text(l,x+10,y,8,'HB',BLUE,'l',raw=True); p.text(v,x+10,y-14,10,'TR',BLK,'l',raw=True)
 tb('BASED ON','First floor drawing (Opt-2); floors 1-3 identical',1000,100); tb('DATE',datetime.date.today().strftime('%d/%m/%Y'),1240,100)
 tb('SCALE','N.T.S. (dimensions in feet-inches)',1000,46); tb('SHEET','1 of 2',1240,46)
@@ -232,7 +256,7 @@ W2,H2=1684,1191
 S2=30.0; OX,OY=430, 200-33.5*30
 q=Pen(lambda x,y:(OX+x*S2,OY+y*S2))
 # walls round the theatre (cut), filled grey like the columns on sheet 1
-walls=[(-12,-11.62,35.38,46.12),(-12,-11.25,46.12,52.13),(-12,-11,35.38,37.38),(-12,-11,50.13,52.13),(-11.62,-3.25,35.38,35.75),(-11.25,12.75,51.75,52.13),(12.75,13.13,44.88,52.13),(0.25,11.38,35.38,35.75),(11.13,13.13,35.38,37.75),(13.13,20.13,37.0,37.38),(20.13,20.87,37.0,45.25),(15.87,20.13,44.88,45.25)]
+walls=[(-12,-11.62,35.38,46.12),(-12,-11.25,46.12,52.13),(-12,-11,35.38,37.38),(-12,-11,50.13,52.13),(-11.25,12.75,51.75,52.13),(12.75,13.13,44.88,52.13),(11.13,13.13,35.38,37.75),(13.13,20.13,37.0,37.38),(20.13,20.87,37.0,45.25),(15.87,20.13,44.88,45.25)]
 q.col(BLK,(.78,.78,.78)); q.w(.9); q.dash()
 for a,b,c,e in walls: q.rect(a,b,c,e,fill=True)
 # openings: balcony slider in the back wall, toilet door
@@ -240,7 +264,7 @@ q.col((1,1,1)); q.rect(-1.28,10.03,51.76,52.12,fill=True,stroke=False); q.col(BL
 for y in(51.78,51.94,52.10): q.line(-1.28,y,10.03,y)
 q.line(-1.28,51.75,-1.28,52.13); q.line(10.03,51.75,10.03,52.13)
 q.col(FURN); q.w(.4); q.line(13.38,45.17,13.38,47.42); q.arc(13.38,45.17,2.25,0,90)
-q.col(GRY); q.text('TOILET',16.7,47.4,12,'TB',GRY); q.text('BALCONY',.4,54.45,12,'TB',GRY); q.text('LIVING',.4,34.4,12,'TB',GRY); q.text('STAIRS',16.4,36.0,12,'TB',GRY)
+q.col(GRY); q.text('TOILET',16.7,47.4,12,'TB',GRY); q.text('BALCONY',.4,54.45,12,'TB',GRY); q.text('LIVING ROOM (OPEN, NO WALL)',.4,34.4,12,'TB',GRY); q.text('STAIRS',16.4,36.0,12,'TB',GRY)
 theatre(q,True)
 q.text('HOME THEATRE',-6.6,47.0,20,'TB'); q.text("24'-4½\" X 16'-0\"",-6.6,46.25,12,'TR')
 X,Y=q.tf(X0+.85,SY+1.15); q.text('150" SCREEN (16:9), '+fi(SW)+' X '+fi(SH),X,Y,9,'HB',BLK,'c',90,raw=True)
@@ -249,9 +273,8 @@ for x,n,_,_ in ROWS: q.text(f'{n} RECLINERS',x,SY-(n*1.98+(n+1)*.62)/2-.75 if n=
 for x,t in((PB+.5,'STEP 6½"'),(PC+.45,'STEP 1\'-1"')): X,Y=q.tf(x,47.6); q.text(t,X,Y,7.5,'HB',FURN,'c',90,raw=True)
 q.text('SNACK BAR',16.2,41.6,13,'TB'); q.text('DRINKS FRIDGE',19.1,43.75,7,'HB',FURN); q.text('POPCORN',19.15,37.72,6.5,'HB',FURN); q.text('COFFEE',19.25,41.65,6.5,'HB',FURN); q.text('LEDGE + 2 STOOLS',15.6,AY0+.45,7,'HB',FURN)
 X,Y=q.tf(12.55,44.0); q.text('4\'-2" WALNUT LEDGE',X,Y,7,'HB',FURN,'c',90,raw=True)
-q.text('BLACKOUT CURTAINS',4.2,51.35,7.5,'HB',FURN); q.text('FABRIC PANELS, POSTERS, SCONCES',5.6,Y0+.55,7.5,'HB',FURN)
+q.text('BLACKOUT CURTAINS',4.2,51.35,7.5,'HB',FURN); q.text('CURTAIN ON A CEILING TRACK, SHOWN OPEN',0,36.15,7.5,'HB',FURN)
 q.text('STAR CEILING (RAISED TRAY 9\'-9")',-6.6,50.55,8.5,'HB',GRY); q.text('LINEAR AC DIFFUSERS',-6.4,41.0,7.5,'HB',GRY)
-q.text('ENTRY',-1.5,36.3,9,'HB')
 # dimensions
 dim(q,-11.62,Y1+.38,X1,Y1+.38,1.4,None,11,BLUE)
 dim(q,AX0,AY0,AX1,AY0,-1.9,None,11,BLUE); dim(q,-11.62,Y0,-11.62,Y1,-1.25,None,11,BLUE); dim(q,AX1,AY0,AX1,AY1,1.3,None,11,BLUE)
@@ -287,14 +310,15 @@ for t in('1. Seats: 11 power recliners: 4 on the floor, 4 on a 6½" step, 3 on a
          '    each step is carpeted with a lit nosing.',
          '2. Screen: 150" 16:9 on the outer (north) wall, bottom '+fi(SZ-SH/2)+' above the floor; projector on the ceiling.',
          '3. Sound: 2 tower speakers, centre speaker on the console, 2 rear speakers on the back wall.',
-         '4. Walls: dark fabric acoustic panels on both long walls; walnut slats behind the screen and the back row;',
+         '4. Walls: dark fabric acoustic panels on the back long wall; walnut slats behind the screen and the back row;',
          '    a flat false wall between the two pillars of the outer wall carries the screen.',
          '5. Ceiling: 9\'-0" border with a warm cove, raised 9\'-9" middle with fibre-optic stars.',
          '6. Snack bar in the old dressing room: counter, drinks fridge, popcorn and coffee machines.',
          '7. No store or washing area on this floor. Their walls, the store door and the wall between',
          '    Bedroom-2 and Dress (up to the toilet) are removed: get them checked first.',
          '8. A new wall shuts the old washing area off from the balcony.',
-         '9. Heights not on the architect\'s drawing are assumptions; confirm on site.'):
+         '9. Open to the living room: no wall; a blackout curtain on a ceiling track under a walnut pelmet closes it off.',
+         '10. Heights not on the architect\'s drawing are assumptions; confirm on site.'):
     nt(t,yy,8.0); yy-=12.5
 q.raw('0 0 0 RG 0.9 w 40 30 1604 1131 re S 40 120 m 1644 120 l S 600 30 m 600 120 l S 1200 30 m 1200 120 l S')
 q.text('HOUSE OF DAKSH BATRA',320,82,26,'TB',BLK,'c',raw=True); q.text('Walkthrough companion drawing',320,52,11,'TR',(.3,.3,.3),'c',raw=True)
