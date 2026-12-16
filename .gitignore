@@ -6,3 +6,9 @@
 
 # Original architect drawings: their title block has the plot address and phone numbers
 Rajesh Batra-*ELECT.pdf
+
+# The real street around the house (from OpenStreetMap): it shows where the house is, so it stays on this computer
+renders/3d-source/walkthrough/site/real_street.json
+renders/3d-source/walkthrough/packed_real/
+real-street/
+renders/3d-source/walkthrough/site/real.py

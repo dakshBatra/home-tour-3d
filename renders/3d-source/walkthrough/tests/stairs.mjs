@@ -8,7 +8,7 @@ const out=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const H=HOUSE
   for(let f=0;f<4;f++){go(14.0,26.3,'foot '+f);go(14.0,34.8,'landing '+f);go(18.2,34.8,'turn '+f);go(18.2,26.2,'top '+(f+1));H.draw(.02);go(18.2,25,'lobby '+(f+1));go(14.2,25,'lobby '+(f+1))}
   go(14.0,30,'up from 4 (must stop, terrace is closed)',3);R.push('at 4: floor '+S.floor+' z '+S.z.toFixed(2));go(14.2,24.6,'back');
   for(let f=4;f>0;f--){go(18.2,25.2,'down '+f);go(18.2,34.8,'landing');go(14,34.8,'turn');go(14,25.4,'foot '+(f-1));H.draw(.02)}
-  go(12.4,25.1,'doorway');go(7.4,25,'out to the parking');go(8,4,'parking');go(3.0,-6,'setback');const sg=Object.values(H.MOV).find(m=>m.label=='Small gate');H.toggle(sg,1);for(let i=0;i<90;i++)H.step(1/60);go(1.5,-8.5,'to the small gate');go(1.5,-13,'through the small gate');go(1.5,-19,'footpath');
+  go(12.4,25.1,'doorway');go(7.4,25,'out to the parking');go(8,4,'parking');go(3.0,-6,'setback');const sg=Object.values(H.MOV).find(m=>m.label=='Small gate');H.toggle(sg,1);for(let i=0;i<90;i++)H.step(1/60);go(1.5,-8.5,'to the small gate');go(1.5,-13,'through the small gate');go(1.5,-19,'out on the street');
   R.push('end floor '+S.floor+' z '+S.z.toFixed(2));return R});console.log(out.join('\n'));
 await p.evaluate(()=>{HOUSE.S.mode='walk';HOUSE.goLift(2);for(let i=0;i<90;i++)HOUSE.step(1/60)});
 await p.waitForTimeout(1000);console.log((await p.evaluate(()=>{const H=HOUSE,S=H.S,R=[];for(const f of[2,4,1,3,0]){H.goLift(f);for(let i=0;i<60*16&&(S.lift||i<30);i++)H.step(1/60);R.push('lift '+f+' -> '+S.floor+' z'+S.z.toFixed(1)+' '+S.x.toFixed(1)+','+S.y.toFixed(1))}return R})).join('\n'));

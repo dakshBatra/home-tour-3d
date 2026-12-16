@@ -78,7 +78,9 @@ print('palette',B0,'+',len(PALX)); assert B0+len(PALX)<=256
 gt={MATS.index(m) for m in('gtile',) if m in MATS}
 for k,g in FIN.items(): q=np.isin(g['aux'][:,0],list(gt)); g['aux'][q,1:3]=0; g['aux'][:,0]=mp[g['aux'][:,0]]
 # ---- walking map of the ground floor
-GX0,GY0,GS,GW,GH=-40.,-50.,.1,900,1120; occ=np.zeros((GH,GW),bool); tall=occ.copy(); furn=occ.copy(); GZ=lambda y:np.where(y>-.37,0,np.where(y>-9.62,(y+.37)*.6/9.25,np.where(y>-10.37,-.6,np.where(y>-16.0,-.6+(y+10.37)*.72/5.63,np.where(y>-21.4,-1.32,np.where(y>-47.6,-1.7,-1.34))))))
+GX0,GY0,GS,GW,GH=-40.,-50.,.1,900,1120; occ=np.zeros((GH,GW),bool); tall=occ.copy(); furn=occ.copy(); REAL=os.environ.get('STREET')!='invented' and os.path.exists(os.path.dirname(os.path.abspath(__file__))+'/real_street.json')
+GZ=(lambda y:np.where(y>-.37,0,np.where(y>-9.62,(y+.37)*.6/9.25,np.where(y>-10.37,-.6,np.where(y>-16.0,-.6+(y+10.37)*.72/5.63,np.where(y>-17.2,-1.32-(-16-y)*.38/1.2,np.where(y>-36.4,-1.7,-1.55))))))) if REAL else \
+   (lambda y:np.where(y>-.37,0,np.where(y>-9.62,(y+.37)*.6/9.25,np.where(y>-10.37,-.6,np.where(y>-16.0,-.6+(y+10.37)*.72/5.63,np.where(y>-21.4,-1.32,np.where(y>-47.6,-1.7,-1.34)))))))
 def raster(tri,z0,z1,img):
     n=np.maximum(np.maximum(np.linalg.norm(tri[:,1]-tri[:,0],axis=1),np.linalg.norm(tri[:,2]-tri[:,0],axis=1)),np.linalg.norm(tri[:,2]-tri[:,1],axis=1)); k=np.clip(np.ceil(n/.07),1,900).astype(int)
     for kk in np.unique(k):
@@ -92,8 +94,8 @@ b=np.unpackbits(np.fromfile(PK+'/grid.bin','u1')); x0,y0,s_,w0,h0=H0['grid']; o1
 X0,X1,Y0,Y1=11.7,20.7,15.5,37.3       # lift and stair hall are the same as upstairs
 ix=lambda v,o:int(round((v-o)/GS)); A_=np.s_[ix(Y0,GY0):ix(Y1,GY0),ix(X0,GX0):ix(X1,GX0)]; B_=np.s_[ix(Y0,y0):ix(Y1,y0),ix(X0,x0):ix(X1,x0)]
 occ[A_]|=o1[B_]; tall[A_]|=t1[B_]
-# the park is only looked at; keep walkers on this side of it, and inside the map
-occ[:ix(-49.6,GY0)]=True; occ[:,:4]=True; occ[:,-4:]=True; occ[-4:]=True
+# keep walkers in our street (the houses across the road are only looked at), and inside the map
+occ[:ix(-42.6 if REAL else -49.6,GY0)]=True; occ[:,:4]=True; occ[:,-4:]=True; occ[-4:]=True
 open(OUT+'/s_grid.bin','wb').write(zlib.compress(np.packbits(np.concatenate([occ.ravel(),tall.ravel(),furn.ravel()])).tobytes(),9)); print('grid',os.path.getsize(OUT+'/s_grid.bin')//1024,'KB')
 im=np.stack([occ,furn,tall],2).astype('f4')[::2,::2]; q=bpy.data.images.new('g',im.shape[1],im.shape[0]); q.pixels.foreach_set(np.concatenate([im,np.ones(im.shape[:2]+(1,))],2).astype('f4').ravel()); q.filepath_raw=BK+'/grid.png'; q.file_format='PNG'; q.save()
 # ---- geometry blob
@@ -123,4 +125,4 @@ open(OUT+'/s_geo.bin','wb').write(zlib.compress(bytes(blob),9)); print('blob',le
 def save(a,name,q):
     h,w=a.shape[:2]; im=bpy.data.images.new(name,w,h,alpha=False); im.colorspace_settings.name='Non-Color'; b=np.ones((h,w,4),'f4'); b[...,:3]=a[...,:3].astype('f4')/255; im.pixels.foreach_set(b.ravel()); im.update(); im.filepath_raw=f'{OUT}/{name}.webp'; im.file_format='WEBP'; im.save(filepath=f'{OUT}/{name}.webp',quality=q); print(name,os.path.getsize(f'{OUT}/{name}.webp')//1024,'KB')
 save(enc(LM['lamp']),'s_lmA',98); hf=lambda a:(a[::2,::2]+a[1::2,::2]+a[::2,1::2]+a[1::2,1::2])/4; save(np.stack([enc(lum(hf(LM[l]))) for l in('sky','west','east')],2),'s_lmB',98)
-json.dump(dict(groups=GR,pal=PALX,rooms=ROOMS,rect=RECT,mean=mean,nt=24,P0=P0.tolist(),grid=[GX0,GY0,GS,GW,GH],mv={'s_'+k:v for k,v in MV.items() if any(q[0]=='s_'+k for q in GR)}),open(OUT+'/s_head.json','w'),default=lambda o:float(o) if hasattr(o,'item') else list(o)); print('head',os.path.getsize(OUT+'/s_head.json')//1024,'KB'); print('MV',{k:{a:b for a,b in v.items()} for k,v in MV.items()})
+json.dump(dict(groups=GR,pal=PALX,rooms=ROOMS,rect=RECT,mean=mean,nt=24,P0=P0.tolist(),grid=[GX0,GY0,GS,GW,GH],street=dict(real=1,turn=round(json.load(open(os.path.dirname(os.path.abspath(__file__))+'/real_street.json'))['bearing'],1)) if REAL else None,mv={'s_'+k:v for k,v in MV.items() if any(q[0]=='s_'+k for q in GR)}),open(OUT+'/s_head.json','w'),default=lambda o:float(o) if hasattr(o,'item') else list(o)); print('head',os.path.getsize(OUT+'/s_head.json')//1024,'KB'); print('MV',{k:{a:b for a,b in v.items()} for k,v in MV.items()})

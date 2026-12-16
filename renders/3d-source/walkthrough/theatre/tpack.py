@@ -82,7 +82,7 @@ GX0,GY0,GS,GW,GH=H0['grid']; GW,GH=int(GW),int(GH); n=GW*GH; b=np.unpackbits(np.
 ix=lambda v,o:int(round((v-o)/GS))
 for x0,x1,y0,y1 in((-3.2,12.7,35.8,51.7),(-11.6,-3.2,35.8,52.1),(12.7,13.18,37.8,44.83),(13.18,20.08,37.43,44.83),(-11.6,13.1,.02,19.4),(-11.6,11.35,19.0,35.8)):
     for a in(occ,tall,furn): a[ix(y0,GY0):ix(y1,GY0),ix(x0,GX0):ix(x1,GX0)]=False
-CAR={int(mp[MATS.index('tcar')])}
+CAR={int(mp[MATS.index('tcar')])} if 'tcar' in MATS else set()                     # carpet is walked on, not furniture
 def raster(tri,z0,z1,img):
     L=np.maximum(np.maximum(np.linalg.norm(tri[:,1]-tri[:,0],axis=1),np.linalg.norm(tri[:,2]-tri[:,0],axis=1)),np.linalg.norm(tri[:,2]-tri[:,1],axis=1)); k=np.clip(np.ceil(L/.07),1,700).astype(int)
     for kk in np.unique(k):
