@@ -19,7 +19,7 @@ def target(kind,insf):
     ob=bpy.data.objects.new('T_%s%d'%(kind,insf),me); col.objects.link(ob); me.materials.append(white)
     for q in('visible_camera','visible_diffuse','visible_glossy','visible_transmission','visible_shadow','visible_volume_scatter'): setattr(ob,q,False)
     ob['ref']=1; return ob,ref,len(P)
-TG={(k,i):target(k,i) for k in('lm','vc') for i in(False,)}
+TG={(k,i):target(k,i) for k in('lm','vc') for i in(False,True)}
 print('targets',{k:v[2] for k,v in TG.items()})
 LIGHTS=[o for t,obs in TAGS.items() if t not in('sun','day') for o in obs if o.type=='LIGHT']
 ESM=[(next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),PAL[m.name]['es']) for m in M.values() if PAL[m.name] and PAL[m.name]['es']>0]
