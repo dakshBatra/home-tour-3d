@@ -58,10 +58,10 @@ function dollFree(f){const W=innerWidth,H=innerHeight;let e=$('sabox');if(!e){e=
   const w=$('whobox'),bc=document.body.classList,pn=bc.contains('pan');if(typeof whoFill=='function')whoFill(f);bc.remove('pan');const o=w.style.cssText;w.style.cssText=o+';display:block;visibility:hidden;animation:none';const q=w.getBoundingClientRect();w.style.cssText=o;if(pn)bc.add('pan');
   if(q.width&&q.height){let best=F,ba=-1;for(const c of[{...F,r:Math.min(F.r,q.left-12)},{...F,t:Math.max(F.t,q.bottom+10)},{...F,l:Math.max(F.l,q.right+12)},{...F,b:Math.min(F.b,q.top-10)}]){const a=Math.max(0,c.r-c.l)*Math.max(0,c.b-c.t);if(a>ba){ba=a;best=c}}return best}return F}
 // pull the camera back and slide it until the whole floor (and, at ground level, the car parked outside) sits inside that area
-function dollFit(D,f){const F=dollFree(f),W=innerWidth,H=innerHeight,fw=F.r-F.l,fh=F.b-F.t;if(fw<80||fh<80)return D;const tv=Math.tan((POR()?58:42)*Math.PI/360),a=W/H,P=[],box=(x0,x1,y0,y1,z1)=>{for(const x of[x0,x1])for(const y of[y0,y1])for(const z of[0,z1])P.push([x,y,z])};
+function dollFit(D,f,nt){const D0={...D},F=dollFree(f),W=innerWidth,H=innerHeight,fw=F.r-F.l,fh=F.b-F.t;if(fw<80||fh<80)return D;const tv=Math.tan((POR()?58:42)*Math.PI/360),a=W/H,P=[],box=(x0,x1,y0,y1,z1)=>{for(const x of[x0,x1])for(const y of[y0,y1])for(const z of[0,z1])P.push([x,y,z])};
   if(f===0){box(-12.6,21.4,-16,58.6,8);box(-6,-3.6,-28.5,-22,2)}else box(-12.2,21,-5.8,55.8,8);
   // room labels too, at their real size, so a wide label near the edge is not tucked under the panel
-  const T=$('tags'),og=T.dataset.g,TG=[];T.dataset.g=f?1:0;for(const e of T.children){if(!!e.dataset.g!=!f)continue;const t=(f?TAGP:GTAG)[e.dataset.r];if(!t)continue;const o=e.style.cssText;e.style.cssText=o+';display:block;visibility:hidden';const tw=e.offsetWidth,th=e.offsetHeight;e.style.cssText=o;if(tw)TG.push([t[0],t[1],f?(e.dataset.r=='stairs'?3:.5):(t[1]>50||t[1]<-6?1:5.4),tw+6,th+4])}T.dataset.g=og;
+  const T=$('tags'),og=T.dataset.g,TG=[];T.dataset.g=f?1:0;if(!nt)for(const e of T.children){if(!!e.dataset.g!=!f)continue;const t=(f?TAGP:GTAG)[e.dataset.r];if(!t)continue;const o=e.style.cssText;e.style.cssText=o+';display:block;visibility:hidden';const tw=e.offsetWidth,th=e.offsetHeight;e.style.cssText=o;if(tw)TG.push([t[0],t[1],f?(e.dataset.r=='stairs'?3:.5):(t[1]>50||t[1]<-6?1:5.4),tw+6,th+4])}T.dataset.g=og;
   for(let i=0;i<12;i++){const c=Math.cos(D.el),s=Math.sin(D.el),ca=Math.cos(D.az),sa=Math.sin(D.az),cx=D.x+ca*c*D.r,cy=D.y+sa*c*D.r,cz=2+s*D.r;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     const pr=(px,py,pz)=>{const vx=px-cx,vy=py-cy,vz=pz-cz,X=-sa*vx+ca*vy,Y=-s*ca*vx-s*sa*vy+c*vz,Z=Math.max(1,-(ca*c*vx+sa*c*vy+s*vz));return[(X/(Z*tv*a)+1)*W/2,(1-Y/(Z*tv))*H/2]};
     for(const[px,py,pz]of P){const[u,v]=pr(px,py,pz);x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v)}
@@ -70,6 +70,9 @@ function dollFit(D,f){const F=dollFree(f),W=innerWidth,H=innerHeight,fw=F.r-F.l,
     const k=Math.max((x1-x0)/fw,(y1-y0)/fh),m=2*D.r*tv/H;let dx,dy;
     if(k>1.004){dx=(F.l+F.r-x0-x1)/2;dy=(F.t+F.b-y0-y1)/2;D.r*=Math.min(k,1.8)}else{dx=x0<F.l?F.l-x0:x1>F.r?F.r-x1:0;dy=y0<F.t?F.t-y0:y1>F.b?F.b-y1:0;if(Math.abs(dx)<.5&&Math.abs(dy)<.5)break}
     D.x+=(sa*dx-ca*dy/s)*m;D.y+=(-ca*dx-sa*dy/s)*m}
+  // on a very short screen the names alone can need more height than there is: pulling back then only crowds them more, and the model
+  // shrinks to a speck. If that happens, fit the model without its names
+  if(!nt&&D.r>D0.r*2.2)return dollFit(D0,f,true);
   return D}
 function dollCam0(f,top){const p=POR(),tv=Math.tan((p?58:42)*Math.PI/360),th=tv*innerWidth/innerHeight,g=f===0,L=g?80:62,yc=g?18:24.8;if(top)return{x:4.4,y:24.8,r:Math.max((p?33:62)/2/th,(p?62:33)*Math.sin(1.27)/2/tv)*1.09+(p?13:11),az:p?-Math.PI/2:0,el:p?1.2:1.27};
   const el=p?1.12:.98,az=p?-Math.PI/2:-Math.PI/2+.72,W=innerWidth,tp=p?th:tv*Math.max(W-330,W*.55)/innerHeight,r=Math.max((p?37:g?73:66)/2/tp,(p?L*1.05:L*.98)*Math.sin(el)/2/tv)*(p?1.06:1.13)+(p?12:9),d=p?0:(165-.05*W)*2*r*tv/innerHeight;return{x:(p?4.4:10.5)-Math.sin(az)*d,y:yc-(p?g?-1.5:4:5.5)+Math.cos(az)*d,r,az,el}}

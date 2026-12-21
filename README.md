@@ -197,9 +197,10 @@ Doors: main 3'9", both bedrooms 3'6", store 3'3", toilets 2'9", showers and lift
 - The terrace cannot be walked on.
 - The 1st, 2nd and 3rd floor homes have the same furniture. Tell me if a floor should look different.
 - The 42 stills were not rendered again. They show one floor, without the new street, the parking or the new 4th floor.
-- This version was tested on this Mac in Chromium at phone, tablet and laptop sizes, and in Safari on an iPhone simulator (iPhone 18 Pro Max, held upright and sideways). It was not tested on a physical phone, on Android, in Firefox or on Windows.
+- This version was tested on this Mac in Chromium at phone, tablet and laptop sizes, in Safari, and in Safari on an iPhone simulator (iPhone 18 Pro Max, held upright and sideways). It was not tested on a physical phone, on Android, in Firefox or on Windows.
 
 **Test results** (December 2026, on the published `index.html`)
+- A check of the whole site, laptop at 1366, 1440 and 1920 wide and phones at 360, 390 and 430 wide upright plus four sizes held sideways: no console errors or failed requests, no sideways scrolling, nothing off the screen or cut off, and no layout shift while loading. Every keyboard control works and shows its focus ring. On phones the dollhouse room names are at least 22 px tall, a tap just beside a name picks it, and a drag that starts on a name still turns the model. The loading screen shows how much of the page has arrived. 23 of 23 click-through checks pass in Safari on the iPhone simulator, upright and sideways, and passed in Safari on this Mac on the build before the last three small fixes.
 - The walk pad on a phone-size screen (earlier rounds also checked a larger phone and one held sideways): forward, back, turning on the spot, walking in a curve, a small push walks slowly, stopping on release, both Step buttons, Run, and walking with one thumb while looking with the other. Dragging the picture turns the same way as the finger moves (right turns right, down looks down). The pad hides in the dollhouse and the tour.
 - No button or message covers another at 11 screen sizes, from a small phone held sideways to a laptop.
 - 29 of 29 checks with real clicks and keys: opening, picker, every panel, lift, gates, walking out of the gate to the street, tour, dollhouse.

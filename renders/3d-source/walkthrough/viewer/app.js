@@ -39,8 +39,10 @@ function move(dx,dy){const st=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));const
       if(S.floor==0&&S.z<1.3&&p.y>32.3&&p.y<37.2)p.y=32.3}
     const g=ground(p.x,p.y,S.z);S.z=g;if(S.floor==0)useGrid(S.z>1.3?1:0);if(S.z>(S.floor?H.RS/2+.35:H.RS-1.1)){S.z-=H.RS;S.sz-=H.RS;setFloor(S.floor+1)}else if(S.z<(S.floor==1?-1.3:-H.RS/2-.35)){S.z+=H.RS;S.sz+=H.RS;setFloor(S.floor-1)}}
   S.x=p.x;S.y=p.y}
-const ORD=['Ground','1st','2nd','3rd','4th'],FT=f=>f?ORD[f]+' floor':'Ground floor';
-function setFloor(f,quiet){f=clamp(f,0,4);if(f==S.floor)return;S.floor=f;for(const m of MV_BY['Bedroom-2 door']||[])pose(m);if(f)setPano(f);useGrid(f==4?2:f||S.z>1.3?1:0);capsF(f);f4ui();SEG=segs();copies();showKey='';U.shadowDirty=true;$('floor').textContent=FT(f);document.body.classList.toggle('ground',!f);document.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',+b.dataset.floor==f));miniInit();if(!quiet)toast(FT(f)+': '+OWN[f]);for(const r of['fbal','rbal','bed1','bed2','kitchen','living','dress1','theatre'])ROOM[r].dirty=true}
+const ORD=['Ground','1st','2nd','3rd','4th'],FT=f=>f?ORD[f]+' floor':'Ground floor',
+  // the map caption: on a very short screen the box is too narrow for 'Ground floor' or 'Lift ▲ Ground', so the words in .fw hide there (CSS)
+  MAPF=t=>{$('floor').innerHTML=t.replace(/^Lift /,'<span class=fw>Lift </span>').replace(/ floor$/,'<span class=fw> floor</span>')};
+function setFloor(f,quiet){f=clamp(f,0,4);if(f==S.floor)return;S.floor=f;for(const m of MV_BY['Bedroom-2 door']||[])pose(m);if(f)setPano(f);useGrid(f==4?2:f||S.z>1.3?1:0);capsF(f);f4ui();SEG=segs();copies();showKey='';U.shadowDirty=true;MAPF(FT(f));document.body.classList.toggle('ground',!f);document.querySelectorAll('[data-floor]').forEach(b=>b.classList.toggle('on',+b.dataset.floor==f));miniInit();if(!quiet)toast(FT(f)+': '+OWN[f]);for(const r of['fbal','rbal','bed1','bed2','kitchen','living','dress1','theatre'])ROOM[r].dirty=true}
 // ---------------------------------------------------------------- which room, what is visible
 function roomAt(x,y){if(S.floor==0&&S.mode!='view')return zoneG(x,y);let b='living',d=1e9;for(const r in ROOM){if(r=='ext'||r=='stairs_cp'||r=='theatre')continue;const q=ROOM[r].rect,k=Math.hypot(Math.max(q[0]-x,0,x-q[1]),Math.max(q[2]-y,0,y-q[3]));if(k<d){d=k;b=r}if(!k)break}return rmap(b)}
 let MV_BY={};const isOpen=k=>k===undefined?true:k===0?false:(MV_BY[k]||[]).some(m=>m.open>.002);
@@ -111,5 +113,6 @@ const LIFTC=[17.6,18.9];
 function inLift(){return S.x>13.9&&S.x<20.1&&S.y>16.1&&S.y<21.55}
 function goLift(f){if(S.lift||f==S.floor&&!S.lift){if(f==S.floor){toast('You are already on the '+FT(f).toLowerCase());liftDoors(true)}return}if(S.mode!='walk')return;if(S.floor==0)useGrid(0);S.lift={f,t:0,from:S.floor,inside:inLift()}}
 function liftStep(dt){const L=S.lift;L.t+=dt;if(!L.inside){const d=Math.hypot(S.x-LIFTC[0],S.y-LIFTC[1]);if(!L.p){L.p=1}liftDoors(false);if(L.t>1.2){fade(()=>{lookTo(LIFTC[0],LIFTC[1],LIFTC[0]+.2,30);L.inside=true;L.t=0});L.inside='w'}return}if(L.inside=='w')return;
-  if(L.t<1.1){liftDoors(false);return}if(!L.go){L.go=1;L.n=Math.abs(L.f-L.from)}const T=1.1+L.n*2.2;$('floor').textContent='Lift '+(L.f>L.from?'▲ ':'▼ ')+ORD[clamp(Math.round(lerp(L.from,L.f,(L.t-1.1)/(T-1.1))),0,4)];S.bob=Math.sin(S.t*30)*.004;if(L.t>T){setFloor(L.f);$('floor').textContent=FT(S.floor);liftDoors(true);S.lift=null}}
-function fade(fn){const f=$('fade');f.classList.add('on');setTimeout(()=>{fn();showKey='';U.shadowDirty=true;setTimeout(()=>f.classList.remove('on'),90)},260)}
+  if(L.t<1.1){liftDoors(false);return}if(!L.go){L.go=1;L.n=Math.abs(L.f-L.from)}const T=1.1+L.n*2.2;MAPF('Lift '+(L.f>L.from?'▲ ':'▼ ')+ORD[clamp(Math.round(lerp(L.from,L.f,(L.t-1.1)/(T-1.1))),0,4)]);S.bob=Math.sin(S.t*30)*.004;if(L.t>T){setFloor(L.f);MAPF(FT(S.floor));liftDoors(true);S.lift=null}}
+// the screen goes dark, fn runs, the screen comes back; if fn ever fails, the screen must still come back (never leave it black)
+function fade(fn){const f=$('fade');f.classList.add('on');setTimeout(()=>{try{fn()}finally{showKey='';U.shadowDirty=true;setTimeout(()=>f.classList.remove('on'),90)}},260)}
