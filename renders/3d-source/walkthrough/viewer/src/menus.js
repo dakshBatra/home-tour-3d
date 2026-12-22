@@ -145,6 +145,7 @@ function buildMenus() {
     const b = document.createElement('button');
     b.dataset.f = f;
     b.className = 'card';
+    b.style.setProperty('--floor', f);
     b.innerHTML = `<i class="lift">${f || 'G'}</i><span><b>${OWN[f]}</b><small>${FDET[f]}</small></span>`;
     b.onclick = () => chooseFloor(f);
     b.onpointerenter = b.onfocus = () => hover(f);
@@ -242,18 +243,17 @@ function buildMenus() {
   document.querySelectorAll('[data-t]').forEach(
     b =>
       (b.onclick = () => {
-        S.play = false;
-        $('tplaysun').classList.remove('on');
-        setTime(+b.dataset.t);
+        stopSun();
+        sweepTo(+b.dataset.t);
       }),
   );
   $('time').oninput = e => {
-    S.play = false;
-    $('tplaysun').classList.remove('on');
+    stopSun();
     setTime(+e.target.value);
   };
   $('date').oninput = e => setTime(undefined, +e.target.value);
   $('tplaysun').onclick = e => {
+    S.sweep = null;
     S.play = !S.play;
     e.currentTarget.classList.toggle('on', S.play);
   };

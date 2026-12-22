@@ -40,6 +40,16 @@ function skyTrack() {
   s.setProperty('--rise', at(2, 12));
   s.setProperty('--set', at(12, 22));
 }
+// the time buttons move the sun across the sky to the new time (at once on slow devices and for visitors who prefer less movement)
+function sweepTo(t) {
+  if (CALM || LOW) setTime(t);
+  else S.sweep = { from: S.time, to: t, t: 0 };
+}
+function stopSun() {
+  S.play = false;
+  S.sweep = null;
+  $('tplaysun').classList.remove('on');
+}
 function setTime(t, doy) {
   if (t !== undefined) S.time = clamp(t, 0, 23.99);
   if (doy !== undefined) S.doy = doy;

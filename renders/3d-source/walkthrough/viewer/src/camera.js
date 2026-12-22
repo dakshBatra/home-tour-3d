@@ -42,7 +42,7 @@ function placeCam(dt) {
     S.sz = lerp(S.sz ?? 0, S.z, 1 - Math.exp(-dt * 14));
     if (Math.abs(S.sz - S.z) > 3) S.sz = S.z;
     cam.up.set(0, 0, 1);
-    cam.position.set(S.x, S.y, S.sz + EYE + (S.bob || 0));
+    cam.position.set(S.x, S.y, S.sz + EYE + (CALM ? 0 : S.bob || 0));
     const c = Math.cos(S.pitch);
     cam.lookAt(S.x + Math.cos(S.yaw) * c, S.y + Math.sin(S.yaw) * c, cam.position.z + Math.sin(S.pitch));
     cam.updateProjectionMatrix();

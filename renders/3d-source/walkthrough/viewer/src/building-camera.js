@@ -49,7 +49,8 @@ const C = {
     return { x: 4.4, y: 4, z: f * H.RS + 5.2, az: -Math.PI / 2, el: f ? 0.02 : 0.21, r: fit(40, 17, fov) + 9.6, fov };
   },
   doll: f => {
-    const D = dollCam(f);
+    // going back out starts from the model as the visitor left it, turned and zoomed
+    const D = (X.ph == 'exit' && C._d) || dollCam(f);
     return { x: D.x, y: D.y, z: f * H.RS + 2, az: D.az, el: D.el, r: D.r, fov: POR() ? 58 : 42 };
   },
 };
@@ -282,7 +283,7 @@ function extCam(dt) {
   } else if (X.ph == 'pick') {
     c = C.hero();
     X.t += dt;
-    const k = POR() ? 0 : 1,
+    const k = POR() || CALM ? 0 : 1,
       q = eo(X.t / 1.2);
     c.az += (X.sx * 0.05 + Math.sin(X.t * 0.21) * 0.012) * k * q;
     c.el = Math.max(0.012, c.el + (X.sy * 0.02 + Math.sin(X.t * 0.17) * 0.006) * k * q);

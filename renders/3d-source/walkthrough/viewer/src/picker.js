@@ -160,7 +160,7 @@ function arrive(f) {
 }
 function toBuilding() {
   if (S.mode == 'ext') return;
-  if (S.mode == 'doll' && Math.abs(S.doll.az - dollCam(S.floor).az) < 9) {
+  if (!CALM && S.mode == 'doll' && Math.abs(S.doll.az - dollCam(S.floor).az) < 9) {
     const D = S.doll,
       f = S.floor;
     undoll(true);

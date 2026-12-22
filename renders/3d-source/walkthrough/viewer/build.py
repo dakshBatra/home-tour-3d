@@ -57,7 +57,7 @@ def viewer_code():
     return f'(()=>{{"use strict";\n{app}\n}})();'
 
 
-STYLES = ('tokens', 'parts', 'screens')  # later files may override earlier ones
+STYLES = ('tokens', 'parts', 'screens', 'motion')  # later files may override earlier ones
 
 
 def style():

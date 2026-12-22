@@ -69,6 +69,12 @@ function step(dt) {
     S.x = p.x;
     S.y = p.y;
   }
+  if (S.sweep) {
+    const w = S.sweep;
+    w.t = Math.min(1, w.t + dt / 1.3);
+    setTime(lerp(w.from, w.to, ez(w.t)));
+    if (w.t == 1) S.sweep = null;
+  }
   if (S.play) {
     S.time += dt * 0.55;
     if (S.time >= 24) S.time -= 24;
