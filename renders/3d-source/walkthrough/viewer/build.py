@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The source files share one scope, as if they were a single script. A file may use functions from any other file,
 # but a table or value has to come after the ones it is made from, so the order matters.
 SOURCES = """
-    core download rooms decode shaders geometry place scene sun reflections
+    core download rooms decode shaders programs geometry place scene sun reflections
     state walking floors visibility doors daylight views camera loop lift
     building building-draw building-camera picker dive ground-floor
     messages minimap route tour dollhouse menus input furnish start
@@ -102,6 +102,7 @@ def main():
     page = fill(
         read(f'{HERE}/page.html'),
         HEAD='',
+        META=read(f'{HERE}/meta.html'),
         FAVICON=read(f'{HERE}/favicon.html'),
         STYLE=f'<style>\n{style()}</style>',
         ICONS=read(f'{HERE}/icons.svg'),

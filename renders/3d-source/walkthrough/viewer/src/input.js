@@ -24,7 +24,11 @@ function bind() {
       ArrowRight: 'right',
       ShiftLeft: 'shift',
       ShiftRight: 'shift',
-    };
+    },
+    ZOOM = { Equal: 'near', NumpadAdd: 'near', Minus: 'away', NumpadSubtract: 'away' };
+  // after a key press the focus follows from screen to screen; after a click or a tap it stays out of the way
+  addEventListener('keydown', () => (S.kb = true), true);
+  addEventListener('pointerdown', () => (S.kb = false), true);
   addEventListener('keydown', e => {
     if (S.mode == 'load' || S.mode == 'dive') return;
     if (S.mode == 'ext') {
@@ -42,6 +46,10 @@ function bind() {
     const k = K[e.code],
       inp = e.target.tagName == 'INPUT';
     if (inp && k) return;
+    if (S.mode == 'doll' && ZOOM[e.code] && !e.metaKey && !e.ctrlKey) {
+      S.keys[ZOOM[e.code]] = true;
+      return;
+    }
     if (k && !e.metaKey && !e.ctrlKey) {
       if (S.mode == 'view' && k != 'shift') (leaveView(), hud());
       else if (S.mode == 'tour' && k != 'shift') endTour();
@@ -67,7 +75,7 @@ function bind() {
     }
   });
   addEventListener('keyup', e => {
-    const k = K[e.code];
+    const k = K[e.code] || ZOOM[e.code];
     if (k) S.keys[k] = false;
   });
   addEventListener('blur', () => {
@@ -285,8 +293,7 @@ function bind() {
   }
   $('run').addEventListener('click', () => {
     S.run = !S.run;
-    $('run').classList.toggle('on', S.run);
-    $('run').setAttribute('aria-pressed', S.run);
+    lit($('run'), S.run);
   });
   for (const el of [pd, $('padr')]) el.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('visibilitychange', () => {

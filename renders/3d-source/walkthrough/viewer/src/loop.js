@@ -60,6 +60,7 @@ function step(dt) {
     S.bp = (S.bp || 0) + v * dt * 1.15;
     S.bob = lerp(S.bob || 0, Math.sin(S.bp * 2.4) * 0.035 * Math.min(v / 5, 1), 0.2);
   }
+  if (S.mode == 'doll') turnModel(dt);
   if (S.lift) liftStep(dt);
   if (S.mode == 'tour') tourStep(dt);
   const ch = animDoors(dt);

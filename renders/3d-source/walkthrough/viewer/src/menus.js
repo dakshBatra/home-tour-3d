@@ -78,8 +78,8 @@ function hud() {
   const m = S.mode;
   document.body.dataset.mode = m;
   if (m != 'walk' && (S.pad || (S.tb && Object.keys(S.tb).length))) padOff();
-  $('bdoll').classList.toggle('on', m == 'doll');
-  $('btour').classList.toggle('on', m == 'tour');
+  lit($('bdoll'), m == 'doll');
+  lit($('btour'), m == 'tour');
   const paused = T && !T.play;
   $('tplay').lastElementChild.textContent = paused ? 'Resume' : 'Pause';
   setIcon($('tplay'), paused ? 'play' : 'pause');
@@ -235,7 +235,7 @@ function buildMenus() {
     b =>
       (b.onclick = () => {
         S.lights = b.dataset.lights;
-        document.querySelectorAll('[data-lights]').forEach(q => q.classList.toggle('on', q == b));
+        document.querySelectorAll('[data-lights]').forEach(q => lit(q, q == b));
         if (S.ref && S.mode != 'view') S.ref = false;
         lamps();
       }),
@@ -255,7 +255,7 @@ function buildMenus() {
   $('tplaysun').onclick = e => {
     S.sweep = null;
     S.play = !S.play;
-    e.currentTarget.classList.toggle('on', S.play);
+    lit(e.currentTarget, S.play);
   };
   $('tprev').onclick = () => tourGo(Math.max(0, T.i - 1), true);
   $('tnext').onclick = () => (T.i + 1 >= TL().length ? tourEnd() : tourGo(T.i + 1, true));

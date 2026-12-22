@@ -131,6 +131,7 @@ function picking() {
   X.from = null;
   clipOn(false);
   setX('pick');
+  if (S.kb) setTimeout(() => X.ph == 'pick' && $('floors').children[4 - S.floor]?.focus(), 60);
   if (S.q < 1 && !S.up) {
     S.q = 1;
     size();
@@ -157,6 +158,7 @@ function arrive(f) {
   setFloor(f, true);
   doll(true);
   setX('');
+  if (S.kb) $('wwalk').focus();
 }
 function toBuilding() {
   if (S.mode == 'ext') return;

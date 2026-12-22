@@ -83,6 +83,7 @@ function diveCam(dt) {
     S.y = p.y;
     S.room = '';
     roomLabel();
+    if (S.kb) $('view').focus();
     return true;
   }
 }

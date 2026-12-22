@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>House Of Daksh Batra</title>
+<!--META-->
 <!--FAVICON-->
 <script>
 // The loading bar. DL: how much has arrived. PREP: how far the unpacking is, and what to say about it.
@@ -11,22 +12,24 @@ var LOAD={d:0,p:0,t:''};
 function DL(f){LOAD.d=f;LOADBAR()}
 function PREP(p,t){LOAD.p=p;if(t)LOAD.t=t;LOADBAR()}
 function LOADBAR(){var b=document.getElementById('pbar'),t=document.getElementById('ptext'),k=window.FILES?.8:.5;
-if(b)b.style.transform='scaleX('+(LOAD.d*k+LOAD.p*(1-k))+')';if(t)t.textContent=LOAD.d<.999?'Getting the keys · '+Math.round(LOAD.d*100)+'%':LOAD.t||'Getting the keys'}
+if(b)b.parentNode.setAttribute('aria-valuenow',Math.round((LOAD.d*k+LOAD.p*(1-k))*100));if(b)b.style.transform='scaleX('+(LOAD.d*k+LOAD.p*(1-k))+')';if(t)t.textContent=LOAD.d<.999?'Getting the keys · '+Math.round(LOAD.d*100)+'%':LOAD.t||'Getting the keys'}
 </script>
 <!--HEAD-->
 <!--STYLE-->
 </head>
 <body data-mode="load">
 <!--ICONS-->
-<canvas id="view" tabindex="0" aria-label="3D walkthrough of the home"></canvas>
+<main>
+<h1 class="unseen">House Of Daksh Batra, a walk through the home in 3D</h1>
+<canvas id="view" tabindex="0" role="application" aria-label="The house in 3D. Walk with W A S D or the arrow keys, open doors with E. The menu has every room."></canvas>
 
-<div id="label" class="surface hud"><div id="lname"></div><div id="lsize"></div></div>
+<div id="label" class="surface hud" aria-live="polite" aria-atomic="true"><div id="lname"></div><div id="lsize"></div></div>
 <div id="mapbox" class="surface hud">
-  <canvas id="mini" aria-label="Floor plan with your position"></canvas>
+  <canvas id="mini" role="img" aria-label="Floor plan with your position"></canvas>
   <div id="mapfoot"><span id="floor">1st floor</span><span id="mapdir" title="Plan up is east">East ↑</span></div>
 </div>
 <div id="tags" class="hud"></div>
-<div id="cross"></div><div id="hint"></div>
+<div id="cross"></div><div id="hint" aria-hidden="true"></div>
 
 <div id="pad" class="surface" role="group" aria-label="Walk pad. Push up to walk forward, down to step back, left or right to turn.">
   <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -78,10 +81,10 @@ if(b)b.style.transform='scaleX('+(LOAD.d*k+LOAD.p*(1-k))+')';if(t)t.textContent=
       <button class="btn" data-t="16.25">Late afternoon</button>
       <button class="btn" data-t="18.1">Dusk</button>
       <button class="btn" data-t="21">Night</button>
-      <button class="btn" id="tplaysun">Play the day</button>
+      <button class="btn" id="tplaysun" aria-pressed="false">Play the day</button>
     </div>
     <div class="setting"><span>Date</span><input id="date" type="range" min="1" max="365" step="1" aria-label="Date"><b id="dlab"></b></div>
-    <div class="setting"><span>Lamps</span><div class="choices"><button class="btn on" data-lights="auto">Auto</button><button class="btn" data-lights="on">On</button><button class="btn" data-lights="off">Off</button></div></div>
+    <div class="setting"><span>Lamps</span><div class="choices"><button class="btn on" data-lights="auto" aria-pressed="true">Auto</button><button class="btn" data-lights="on" aria-pressed="false">On</button><button class="btn" data-lights="off" aria-pressed="false">Off</button></div></div>
     <p class="note" id="sunnote">The sun’s position is worked out for Rohtak and for the way the house faces. Auto turns the lamps up in the evening and keeps them on in rooms without a window.</p>
   </div>
 </section>
@@ -115,10 +118,10 @@ if(b)b.style.transform='scaleX('+(LOAD.d*k+LOAD.p*(1-k))+')';if(t)t.textContent=
   <button data-p="p-light" aria-controls="p-light" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-light"/></svg><span>Light</span></button>
   <button data-p="p-views" aria-controls="p-views" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-views"/></svg><span>Views</span></button>
 </nav>
-<div id="toast" class="surface"></div>
+<div id="toast" class="surface" role="status"></div>
 <div id="fade"></div>
 
-<div id="brand">House Of Daksh Batra</div>
+<div id="brand" aria-hidden="true">House Of Daksh Batra</div>
 <button id="skip" class="btn surface">Skip</button>
 <svg id="ov" aria-hidden="true"><polygon id="ovp"/><polyline id="ovl"/></svg>
 <div id="ftag" class="surface" aria-hidden="true"><i id="fnum" class="lift on"></i><span><b id="fname"></b><small id="fdet"></small></span></div>
@@ -132,15 +135,17 @@ if(b)b.style.transform='scaleX('+(LOAD.d*k+LOAD.p*(1-k))+')';if(t)t.textContent=
     <button id="wtour" class="btn">Guided tour</button>
     <button id="wback" class="btn">Back to the building</button>
   </div>
-  <p class="note">Click a name on the model to go there. Drag to turn it.</p>
+  <p class="note">Click a name on the model to go there. Drag or use the arrow keys to turn it.</p>
 </section>
 
 <div id="welcome">
   <!--POSTER-->
-  <h1>House Of Daksh Batra</h1>
-  <div id="prog"><i><span id="pbar"></span></i><div id="ptext">Getting the keys</div></div>
+  <div class="name" aria-hidden="true">House Of Daksh Batra</div>
+  <noscript><style>#prog{display:none}</style><p>This 3D tour needs JavaScript. Please turn it on and reload the page.</p></noscript>
+  <div id="prog"><i role="progressbar" aria-label="Loading the house" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="pbar"></span></i><div id="ptext">Getting the keys</div></div>
 </div>
-<div id="err" hidden><p id="errt"></p></div>
+<div id="err" role="alert" hidden><p id="errt"></p></div>
+</main>
 <!--DATA-->
 <!--SCRIPTS-->
 </body>

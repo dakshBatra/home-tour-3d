@@ -66,8 +66,8 @@ async function loadSite(step) {
       tLB: LIGHT.s_lmB,
     };
     const all = Object.assign({}, U, u),
-      def = Object.assign(LOW ? { LOWQ: 1, NBIG: 8 } : { NBIG: 8 }, { CAP: 1 }),
-      fs = FS.replace('MX.', H.mx + '.');
+      def = { ...QUALITY, CAP: 1 },
+      fs = surfaceCode();
     SITE[r] = {
       id: r,
       site: 1,

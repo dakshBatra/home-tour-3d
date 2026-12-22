@@ -25,6 +25,11 @@ function toast(t, ms = 3200) {
   clearTimeout(toast.h);
   toast.h = setTimeout(() => e.classList.remove('show'), ms);
 }
+// a button that stays on: the look, and the same fact for screen readers
+function lit(button, on) {
+  button.classList.toggle('on', on);
+  button.setAttribute('aria-pressed', on);
+}
 function setLabel(n, sub) {
   $('lname').textContent = n[0];
   $('lsize').textContent = sub || n[1];

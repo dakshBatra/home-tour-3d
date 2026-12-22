@@ -48,40 +48,39 @@ async function layers(ids, size, per, total, srgb, rep) {
 }
 
 // light pictures are 8 bit: smooth away the steps once on the graphics card and keep 10 bits
-function smoothMap(img, most) {
+let SMOOTH;
+function smoothProgram() {
   const g = R.getContext(),
-    n = img.width,
-    size = Math.min(n, most),
-    mk = (t, src) => {
-      const s = g.createShader(t);
+    p = g.createProgram(),
+    add = (type, src) => {
+      const s = g.createShader(type);
       g.shaderSource(s, src);
       g.compileShader(s);
-      if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(s));
-      return s;
+      g.attachShader(p, s);
     };
-  const p = g.createProgram();
-  g.attachShader(
-    p,
-    mk(
-      g.VERTEX_SHADER,
-      `#version 300 es
+  add(
+    g.VERTEX_SHADER,
+    `#version 300 es
   void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`,
-    ),
   );
-  g.attachShader(
-    p,
-    mk(
-      g.FRAGMENT_SHADER,
-      `#version 300 es
+  add(
+    g.FRAGMENT_SHADER,
+    `#version 300 es
   precision highp float;uniform sampler2D t;uniform int k;out vec4 o;
   vec3 q(ivec2 p){return texelFetch(t,clamp(p,ivec2(0),textureSize(t,0)-1),0).rgb;}
   void main(){ivec2 p=ivec2(gl_FragCoord.xy)*k;vec3 c=vec3(0.);for(int y=0;y<k;y++)for(int x=0;x<k;x++)c+=q(p+ivec2(x,y));c/=float(k*k);vec3 s=c,w=vec3(1.);
    for(int i=0;i<20;i++){float a=float(i)*2.39996,r=1.2+float(i)*.36;vec3 v=q(p+ivec2(round(vec2(cos(a),sin(a))*r*float(k))));vec3 m=step(abs(v-c),vec3(2.2/255.));s+=v*m;w+=m;}
    o=vec4(s/w,1.);}`,
-    ),
   );
   g.linkProgram(p);
-  if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p));
+  return p;
+}
+function smoothMap(img, most) {
+  const g = R.getContext(),
+    n = img.width,
+    size = Math.min(n, most),
+    p = (SMOOTH ||= smoothProgram());
+  if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error('Light map program: ' + g.getProgramInfoLog(p));
   const P = [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER, g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T],
     set = f => P.forEach((q, i) => g.texParameteri(g.TEXTURE_2D, q, i < 2 ? f : g.CLAMP_TO_EDGE));
   const src = g.createTexture();
@@ -116,7 +115,6 @@ function smoothMap(img, most) {
   g.bindFramebuffer(g.FRAMEBUFFER, null);
   g.deleteFramebuffer(fb);
   g.deleteTexture(src);
-  g.deleteProgram(p);
   img.close && img.close();
   R.resetState();
   const T = new THREE.ExternalTexture(dst); // already on the graphics card: three.js only has to bind it

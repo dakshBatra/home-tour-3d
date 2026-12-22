@@ -102,6 +102,7 @@ def main():
     page = fill(
         read(f'{HERE}/page.html'),
         HEAD=f'<script defer fetchpriority="high" src="{app}"></script>\n<script>{loader}</script>',
+        META=read(f'{HERE}/meta.html').strip(),
         FAVICON=read(f'{HERE}/favicon.html'),
         STYLE=f'<style>{smaller(style(), "css")}</style>',
         ICONS=read(f'{HERE}/icons.svg').replace('\n', ''),
@@ -115,10 +116,12 @@ def main():
     every = [{'key': 'X-Content-Type-Options', 'value': 'nosniff'},
              {'key': 'Referrer-Policy', 'value': 'strict-origin-when-cross-origin'},
              {'key': 'X-Robots-Tag', 'value': 'noindex'}]
+    # the picture shown when the link is shared: a fixed name, because meta.html gives its full address
+    shutil.copy(f'{HERE}/poster/preview.jpg', f'{out}/preview.jpg')
     with open(f'{out}/vercel.json', 'w') as f:
         json.dump({'headers': [{'source': '/(.*)', 'headers': every}, {'source': '/d/(.*)', 'headers': keep}]}, f, indent=2)
     now = sum(size for _, size, is_first in files.values() if is_first)
-    print(f'{out}: {len(files) + 2} files. Before the house appears {now / 1e6:.1f} MB, '
+    print(f'{out}: {len(files) + 3} files. Before the house appears {now / 1e6:.1f} MB, '
           f'in all {sum(f[1] for f in files.values()) / 1e6:.1f} MB')
 
 

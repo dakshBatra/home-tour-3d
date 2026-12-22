@@ -55,6 +55,7 @@ async function boot() {
     markSmall();
     size();
     miniInit();
+    await PROGRAMS;
     renderShadow();
     step(0.96, 'Turning on the street lights');
     await nextFrame();

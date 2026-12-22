@@ -23,7 +23,7 @@ function setFloor(f, quiet) {
   U.shadowDirty = true;
   MAPF(FT(f));
   document.body.classList.toggle('ground', !f);
-  document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', +b.dataset.floor == f));
+  document.querySelectorAll('[data-floor]').forEach(b => lit(b, +b.dataset.floor == f));
   miniInit();
   if (!quiet) toast(FT(f) + ': ' + OWN[f]);
   for (const r of ['fbal', 'rbal', 'bed1', 'bed2', 'kitchen', 'living', 'dress1', 'theatre']) ROOM[r].dirty = true;

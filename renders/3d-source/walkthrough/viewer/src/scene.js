@@ -47,6 +47,7 @@ async function loadAll(step) {
   R.info.autoReset = false;
   scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = true;
+  askPrograms();
   step(0.04, 'Opening the plans');
   await nextFrame();
   // ---- palette
@@ -226,12 +227,12 @@ async function loadAll(step) {
       u.uEnvP.value.set(0.8, 44, 5);
     }
     const all = Object.assign({}, U, u),
-      def = LOW ? { LOWQ: 1, NBIG: 8 } : { NBIG: 8 };
+      def = { ...QUALITY };
     if (r == 'theatre') def.CAP = 1;
     const mats = all => ({
-      lm: raw(VS, FS.replace('MX.', H.mx + '.'), all, { defines: { ...def, LM: 1 } }),
-      vc: raw(VS, FS.replace('MX.', H.mx + '.'), all, { defines: { ...def } }),
-      tr: raw(VS, FS.replace('MX.', H.mx + '.'), all, {
+      lm: raw(VS, surfaceCode(), all, { defines: { ...def, LM: 1 } }),
+      vc: raw(VS, surfaceCode(), all, { defines: { ...def } }),
+      tr: raw(VS, surfaceCode(), all, {
         defines: { ...def, TR: 1, MUL: 1 },
         transparent: true,
         depthWrite: false,
@@ -242,7 +243,7 @@ async function loadAll(step) {
         blendSrcAlpha: THREE.ZeroFactor,
         blendDstAlpha: THREE.OneFactor,
       }),
-      ta: raw(VS, FS.replace('MX.', H.mx + '.'), all, {
+      ta: raw(VS, surfaceCode(), all, {
         defines: { ...def, TR: 1 },
         transparent: true,
         depthWrite: false,

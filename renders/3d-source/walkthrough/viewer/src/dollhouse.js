@@ -49,6 +49,17 @@ function undoll(keep) {
   hud();
   showKey = '';
 }
+// the keyboard turns, tilts and zooms the model, as dragging and pinching do
+function turnModel(dt) {
+  const k = S.keys,
+    D = S.doll,
+    side = (k.left || k.a ? 1 : 0) - (k.right || k.d ? 1 : 0),
+    up = (k.up || k.w ? 1 : 0) - (k.down || k.s ? 1 : 0),
+    zoom = (k.near ? 1 : 0) - (k.away ? 1 : 0);
+  D.az += side * dt * 1.2;
+  if (up) D.el = clamp(D.el + up * dt * 0.8, 0.35, 1.54);
+  if (zoom) D.r = clamp(D.r * Math.exp(-zoom * dt * 0.9), 18, 150);
+}
 function spreadTags(L) {
   for (let it = 0; it < 10; it++)
     for (let i = 0; i < L.length; i++)

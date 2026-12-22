@@ -48,7 +48,7 @@ function sweepTo(t) {
 function stopSun() {
   S.play = false;
   S.sweep = null;
-  $('tplaysun').classList.remove('on');
+  lit($('tplaysun'), false);
 }
 function setTime(t, doy) {
   if (t !== undefined) S.time = clamp(t, 0, 23.99);
@@ -68,6 +68,8 @@ function setTime(t, doy) {
   $('time').value = S.time;
   $('date').value = S.doy;
   $('dlab').textContent = d + ' ' + MON[m];
+  $('time').setAttribute('aria-valuetext', hhmm(S.time));
+  $('date').setAttribute('aria-valuetext', d + ' ' + MON[m]);
   skyTrack();
   menuLight();
   lamps();

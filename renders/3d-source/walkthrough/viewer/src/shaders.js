@@ -172,6 +172,9 @@ const QFS =
   COMMON + `in vec2 vU;uniform sampler2D tS;uniform float uK;out vec4 o;void main(){o=vec4(texture(tS,vU).rgb*uK,1.);}`;
 
 const L3 = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+// what every surface program starts from, and its code with the light map's width filled in
+const QUALITY = LOW ? { LOWQ: 1, NBIG: 8 } : { NBIG: 8 },
+  surfaceCode = () => FS.replace('MX.', H.mx + '.');
 function raw(vs, fs, u, o = {}) {
   return new THREE.RawShaderMaterial(
     Object.assign({ glslVersion: THREE.GLSL3, vertexShader: vs, fragmentShader: fs, uniforms: u }, o),
