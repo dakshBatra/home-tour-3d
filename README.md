@@ -6,7 +6,7 @@ A five-level family house, turned from 2D floor plans into a 3D walkthrough you 
 
 The 4th floor has a living room where 20 people can sit, next to a home theatre with 11 recliners behind its own wall.
 
-It is one 32 MB file, so give it a moment on a phone. You can also download `index.html` and double-click it: it works offline, with no server and no installation.
+The Vercel address sends the house in parts: the building appears after about 7 MB, and the rooms and the sharp pictures follow while you look around. The GitHub address and `index.html` are the whole house in one 32 MB file, so give that a moment on a phone. You can also download `index.html` and double-click it: it works offline, with no server and no installation.
 
 | Path | What it is |
 |---|---|
@@ -53,6 +53,7 @@ The notes below were written for the family while the house was being modelled.
 | Look | Click once and move the mouse (Esc frees it), or drag | Drag anywhere: the view turns the way your finger moves (drag right to turn right, down to look down). You can walk with one thumb and look with the other |
 | Open a door, gate, drawer or wardrobe | Click it, or look at it and press E | Tap it |
 | Choose another floor | **Building** button, or **Floors** to take the lift | the same |
+| Turn the dollhouse | Drag, or the arrow keys. Scroll, or + and -, to come closer | Drag with one finger, pinch to come closer |
 | Hide the buttons | H | Views → Hide buttons |
 | Save a picture | P, or Views → Save picture | Views → Save picture |
 
@@ -74,9 +75,10 @@ The notes below were written for the family while the house was being modelled.
 - **Walls and furniture stop you.** All six room doors (fewer on the 4th floor), both shower doors, both balcony sliders, the lift doors, wardrobes, kitchen units, drawers and the washing machines open. On the ground floor the four room doors, both sliders and all three gates open.
 - **Minimap** with "you are here", room name labels with sizes, and a **Rooms** menu to jump to any room.
 - **Tour**: 15 stops in a home (11 on the 4th floor), 14 stops on the ground floor. It ends in the dollhouse.
-- **Dollhouse**: the floor from above with the roof off. Drag to turn it, scroll or pinch to zoom, click a name to go there.
+- **Dollhouse**: the floor from above with the roof off. Drag or use the arrow keys to turn it, scroll, pinch or press + and - to zoom, click a name to go there.
 - **Floors**: the lift goes to all five levels, and the stairs run from the parking to the 4th floor. The street drops lower as you go up.
-- **Light**: the real sun for Rohtak (28.90° N, 76.61° E) for any date and time, moving sunlight and shadows through the windows, and lamps that come on in the evening. "Play the day" runs a whole day.
+- **Light**: the real sun for Rohtak (28.90° N, 76.61° E) for any date and time, moving sunlight and shadows through the windows, and lamps that come on in the evening. "Play the day" runs a whole day. The menus follow the time in the house: light by day, dark from dusk.
+- **For everyone**: the whole visit works with a keyboard alone, screen readers can read every button and room name, and if your device is set to reduce motion, the flights and slides are left out.
 - **Views**: 38 saved views, each from the same camera position as the still of the same name (for example `kitchen_1` matches `renders/full_house/kitchen_1.jpg`). Number 1 of each room is the main one. Views of the kitchen, living room, both bedrooms and Dressing room 2 open on the 3rd floor, because the 4th floor is laid out differently. The other 4 of your 42 stills (`full_floor_*`) are pictures of the whole floor from above: use the Dollhouse for those.
 
 ## Room sizes used
@@ -197,23 +199,28 @@ Doors: main 3'9", both bedrooms 3'6", store 3'3", toilets 2'9", showers and lift
 - The terrace cannot be walked on.
 - The 1st, 2nd and 3rd floor homes have the same furniture. Tell me if a floor should look different.
 - The 42 stills were not rendered again. They show one floor, without the new street, the parking or the new 4th floor.
-- This version was tested on this Mac in Chromium at phone, tablet and laptop sizes, in Safari, and in Safari on an iPhone simulator (iPhone 18 Pro Max, held upright and sideways). It was not tested on a physical phone, on Android, in Firefox or on Windows.
+- This version was tested on this Mac in Chromium at phone, tablet and laptop sizes, and in Safari on an iPhone simulator (iPhone 18 Pro Max, held upright and sideways). It was not tested on a physical phone, on Android, in Firefox, on Windows, or in Safari on a Mac since the redesign.
 
-**Test results** (December 2026, on the published `index.html`)
-- A check of the whole site, laptop at 1366, 1440 and 1920 wide and phones at 360, 390 and 430 wide upright plus four sizes held sideways: no console errors or failed requests, no sideways scrolling, nothing off the screen or cut off, and no layout shift while loading. Every keyboard control works and shows its focus ring. On phones the dollhouse room names are at least 22 px tall, a tap just beside a name picks it, and a drag that starts on a name still turns the model. The loading screen shows how much of the page has arrived. 23 of 23 click-through checks pass in Safari on the iPhone simulator, upright and sideways, and passed in Safari on this Mac on the build before the last three small fixes.
+**Test results** (December 2026, after the redesign; the same tests ran on the offline page and on the online version)
+- Every screen was looked at on a laptop, a tablet, and a phone held upright and sideways, and small phones down to 320 wide: nothing off the screen or cut off, no errors, and nothing jumps while loading.
+- Safari on the iPhone simulator, with real taps: choosing a floor, the dollhouse, landing in a room, the Light menu, the walk pad, looking around, and the phone held sideways. No errors.
+- An automatic accessibility scan (axe) finds nothing on any of the 11 screens it checks, on a laptop and on a phone. A whole visit with only the keyboard passes 19 of 19 checks, and 16 of 16 checks of the movement pass, with reduced motion on and off.
+- Lighthouse, a tool that scores websites, run on this Mac against the version before the redesign: speed on a slow phone 32 to 33 before, 61 to 65 now; on a laptop 55 before, 75 to 81 now. Accessibility went from 92 to 100 and best practices from 0 to 100. The search score fell from 90 to 60 to 63, because the site asks search engines to stay away.
+- Waiting time on a simulated connection: a laptop on 40 Mbit/s shows the building after 2.1 seconds (6.8 before), a slow phone on 10 Mbit/s after 7.3 seconds (22.4 before). On a first visit, preparing the graphics used to freeze the page for about 4 seconds in all; now it is about half a second.
+- Slow and broken connections, online version: a floor chosen before its rooms have arrived opens by itself when they do. If a part fails to arrive the page says so, and choosing the floor again works.
 - The walk pad on a phone-size screen (earlier rounds also checked a larger phone and one held sideways): forward, back, turning on the spot, walking in a curve, a small push walks slowly, stopping on release, both Step buttons, Run, and walking with one thumb while looking with the other. Dragging the picture turns the same way as the finger moves (right turns right, down looks down). The pad hides in the dollhouse and the tour.
 - No button or message covers another at 11 screen sizes, from a small phone held sideways to a laptop.
 - 29 of 29 checks with real clicks and keys: opening, picker, every panel, lift, gates, walking out of the gate to the street, tour, dollhouse.
 - 55 of 55 checks of the layout: the 4th floor (the two steps under the back rows of recliners, the recliners, the living room sofas and the dining table in the way of walking, clear walkways down the theatre aisle, by the theatre door, in front of the screen, up to the door from the living room, by the main door, on the kitchen side, round the dining table and to Dressing room 1, the wall between the living room and the theatre solid except at the door 10'6" further east, the shut door stopping you in the doorway, the open door swinging into the theatre and letting you walk in from the living room, the names "Living room" (23'0" × 16'0", 13 seats), "Dining" and "Home theatre" (11 recliners) where you stand, and the right room names in the dollhouse), the open kitchen and the space where Bedroom-1 was (the 4th floor kitchen, living room and dining room shown, no bedroom furniture, Bedroom-1 door or wall cupboards over the peninsula, walking where the Bedroom-1 walls were, open sight from the kitchen and the dining room into the living room, clicking "Dining" in the dollhouse, the dollhouse cutting the ceilings off, and Bedroom-1 with its walls back on the 3rd floor), the theatre on the 4th floor, with no store, washing area or store door there, open floor where their walls were, the new wall to the rear balcony (and Bedroom-2, the store and the washing area still on the 3rd), every ground floor stop including the inverter and meters, the four room doors, both sliders and all three gates picked from where you would stand, walking through the door into the drawing room, and the Crysta outside with three cars inside.
 - Walking on the 4th floor: the sofas, tables, lamps, dining chairs and recliners stop you, there is room to walk round every seating group and the dining table, and you can walk from the kitchen past the dining table and through the living room to the theatre door. With the door shut you stop in the doorway; open it and you walk through into the theatre aisle and up the side of the steps.
-- Scripted visitors: 208 actions on a laptop-size screen and 213 on a phone-size screen (walking with the pad), across all five levels, the ground floor rooms, the rear setback and the street, with no errors and nobody stuck.
+- Scripted visitors: 40 actions on a laptop-size screen and 39 on a phone-size screen (walking with the pad), with no errors and nobody stuck. The version before the redesign did 208 and 213, across all five levels, the ground floor rooms, the rear setback and the street.
 - Tours: 14 stops on the ground floor, 11 on the 4th floor (the living room from the main door, the dining room and the theatre through its moved door are three of them), 15 on the others, each ending in the dollhouse and keeping clear of the furniture all the way.
 - Stairs walked from the 4th floor down to the parking and out through the small gate to the footpath. The lift reached all five levels.
 - The dollhouse fits, with no overlapping names, at 19 screen sizes from a phone held sideways to a wide monitor.
 - 60 pictures a second on this Mac on the opening flight, the picker, a home, the dollhouse, the ground floor and the street, at laptop size and at phone size with full phone quality. The 4th floor rooms (the dining room, the living room, the theatre and the kitchen) were measured at 60 in the round before, with the same 4th floor. A real phone or an older laptop will be slower, and the page lowers its sharpness by itself to stay smooth.
 - From an earlier round of tests (not repeated since): at iPhone Pro Max size in Chromium, full phone quality used about 620 MB of graphics memory after visiting three floors (the lighter mode about 350 MB). The 4th floor's sharper light adds about 60 MB at full quality (about 12 MB in the lighter mode), worked out from the texture sizes, so expect about 680 MB. On the iPhone simulator the full-quality page opened and walked with the pad. The simulator runs on this Mac's graphics chip, so a real phone's speed and memory are still untested.
-- Opening the page again after a simulated out-of-memory reload switched to the lighter mode and showed the message. A normal reload stayed at full quality.
-- The page makes no internet requests.
+- From the version before the redesign (not repeated since): opening the page again after a simulated out-of-memory reload switched to the lighter mode and showed the message. A normal reload stayed at full quality.
+- The offline page makes no internet requests.
 
 **Looks different from the stills**
 - The cars are modelled from scratch to their real length, width and wheelbase. They are recognisable, but they are not the makers' own 3D models, and the small details are simplified. You cannot open them or see inside.

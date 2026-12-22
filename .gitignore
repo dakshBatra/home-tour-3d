@@ -15,3 +15,6 @@ renders/3d-source/walkthrough/site/real.py
 
 # The online version, built by build_web.sh
 renders/3d-source/walkthrough/web/
+
+# Pictures the tests take
+renders/3d-source/walkthrough/tests/out/
