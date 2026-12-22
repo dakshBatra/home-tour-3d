@@ -22,9 +22,9 @@ const FOG = 0.00052,
   eo = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const RM = r => ROOM[r] || SITE[r];
 async function loadSite(step) {
-  const lA = smoothMap(await bmp('d-s_lmA'), 2048);
+  await loadLight('s_lmA');
   await nextFrame();
-  const lB = smoothMap(await bmp('d-s_lmB'), 1024);
+  await loadLight('s_lmB');
   step(0.83, 'Parking the cars');
   await nextFrame();
   const V3 = (...a) => ({ value: new THREE.Vector3(...a) }),
@@ -62,8 +62,8 @@ async function loadSite(step) {
       uBox0: BXS[r] ? V3(...BXS[r].slice(0, 3)) : inn ? V3(-12, -30, 0) : V3(-400, -400, -14),
       uBox1: BXS[r] ? V3(...BXS[r].slice(3)) : inn ? V3(20.87, 37.8, 10.6) : V3(400, 400, 400),
       uEnvP: V3(...(PR[r] || [7.6, 20, 5])),
-      tLA: F1(lA),
-      tLB: F1(lB),
+      tLA: LIGHT.s_lmA,
+      tLB: LIGHT.s_lmB,
     };
     const all = Object.assign({}, U, u),
       def = Object.assign(LOW ? { LOWQ: 1, NBIG: 8 } : { NBIG: 8 }, { CAP: 1 }),
@@ -92,35 +92,7 @@ async function loadSite(step) {
       }),
     };
   }
-  const D = await inflate(b64('d-s_geo'));
-  step(0.87);
-  await nextFrame();
-  let n = 0;
-  U.west = [];
-  for (const G of HS.groups) {
-    const [id, kind] = G,
-      d = HS.mv[id],
-      u = SITE[d ? d.room : id],
-      m = new THREE.Mesh(geom(D, G, HS), u[kind]);
-    m.renderOrder = kind == 'tr' ? 10 : 0;
-    if (d) {
-      let M = MOV[id];
-      if (!M) {
-        M = MOV[id] = { id, ...d, site: 1, g: new THREE.Group(), open: 0, want: 0, ms: [] };
-        M.g.matrixAutoUpdate = false;
-        (d.kind == 'cab' || d.kind == 'fan' ? SITE[d.room].g : scene).add(M.g);
-      }
-      M.ms.push(m);
-      M.g.add(m);
-    } else {
-      u.g.add(m);
-      if (G[6]) U.west.push(m);
-    }
-    if (++n % 6 == 0) {
-      step(0.87 + (0.05 * n) / HS.groups.length);
-      await nextFrame();
-    }
-  }
+  await placeSite(await inflate(await bytes('s_geo')), HS.groups, p => step(0.87 + 0.05 * p));
   for (const m of Object.values(MOV))
     if (m.site) {
       m.box = new THREE.Box3();

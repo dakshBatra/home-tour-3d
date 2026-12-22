@@ -137,7 +137,7 @@ function picking() {
   }
 }
 function chooseFloor(f) {
-  if (S.mode != 'ext' || X.ph == 'enter' || X.ph == 'exit') return;
+  if (S.mode != 'ext' || X.ph == 'enter' || X.ph == 'exit' || !roomsHere(f)) return;
   tick(640);
   if (X.ph == 'intro') {
     const a = C.far(),

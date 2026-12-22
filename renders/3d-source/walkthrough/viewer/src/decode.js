@@ -1,26 +1,5 @@
-// Turns the packed data in the page into pictures and textures.
+// Turns packed pictures into textures: tiles, paintings and the baked light.
 
-function b64(id) {
-  const e = $(id),
-    s = atob(e.textContent.trim());
-  e.remove();
-  const n = s.length,
-    a = new Uint8Array(n);
-  for (let i = 0; i < n; i++) a[i] = s.charCodeAt(i);
-  return a;
-}
-async function inflate(a) {
-  return new Uint8Array(
-    await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(),
-  );
-}
-async function bmp(id) {
-  const a = b64(id);
-  return await createImageBitmap(new Blob([a], { type: 'image/webp' }), {
-    colorSpaceConversion: 'none',
-    premultiplyAlpha: 'none',
-  });
-}
 function tex2(img, o = {}) {
   const t = new THREE.Texture(img);
   t.flipY = false;
@@ -69,9 +48,10 @@ async function layers(ids, size, per, total, srgb, rep) {
 }
 
 // light pictures are 8 bit: smooth away the steps once on the graphics card and keep 10 bits
-function smoothMap(img, size) {
+function smoothMap(img, most) {
   const g = R.getContext(),
     n = img.width,
+    size = Math.min(n, most),
     mk = (t, src) => {
       const s = g.createShader(t);
       g.shaderSource(s, src);
@@ -144,4 +124,31 @@ function smoothMap(img, size) {
   T.generateMipmaps = false;
   T.minFilter = T.magFilter = THREE.LinearFilter;
   return T;
+}
+
+// The baked light, two maps each for the floors (lm), the 4th floor (t_lm) and the outside (s_lm).
+// Every material points at these slots, so a sharper map can be swapped in later.
+const LIGHT = Object.fromEntries(['lmA', 'lmB', 't_lmA', 't_lmB', 's_lmA', 's_lmB'].map(id => [id, { value: null }]));
+async function loadLight(id, full) {
+  const img = await bmp(full ? sharp(id) : small(id)),
+    old = LIGHT[id].value;
+  if (old) await calm();
+  LIGHT[id].value = smoothMap(img, LOW || R.capabilities.maxTextureSize < 8192 ? 2048 : 4096);
+  if (old) R.getContext().deleteTexture(old.sourceTexture);
+}
+// wood, stone and fabric tiles (the first 8 are the big ones) and the paintings
+async function loadTextures(full, step = () => {}) {
+  const pickId = full ? sharp : small,
+    half = LOW || (!full && small('pics') != 'pics'),
+    ids = [];
+  for (let i = 0; has('tile' + i); i++) ids.push(pickId('tile' + i));
+  const swap = (slot, t) => {
+    slot.value?.dispose();
+    slot.value = t;
+  };
+  if (U.tBig.value) await calm();
+  swap(U.tBig, await layers(ids.slice(0, 2), half ? 512 : 1024, 4, 8, true));
+  swap(U.tTile, await layers(ids.slice(2), half ? 512 : 1024, 4, H.nt - 8, true, true));
+  step();
+  swap(U.tPic, await layers([pickId('pics')], half ? 256 : 512, H.np, H.np, true));
 }

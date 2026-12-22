@@ -13,10 +13,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # The source files share one scope, as if they were a single script. A file may use functions from any other file,
 # but a table or value has to come after the ones it is made from, so the order matters.
 SOURCES = """
-    core rooms decode shaders geometry scene sun reflections
+    core download rooms decode shaders geometry place scene sun reflections
     state walking floors visibility doors daylight views camera loop lift
     building building-draw building-camera picker dive ground-floor
-    messages minimap route tour dollhouse menus input start
+    messages minimap route tour dollhouse menus input furnish start
 """.split()
 
 
@@ -44,12 +44,41 @@ def json_block(name, value):
     return data_block(name, json.dumps(rounded(value), separators=(',', ':')).replace('</', '<\\/'))
 
 
+def heads(packed, extras_file):
+    """The three tables of contents: the floors (with the walls you cannot walk through), the outside, the 4th floor."""
+    found = {k: json.loads(read(f'{packed}/{k}.json')) for k in ('head', 's_head', 't_head')}
+    extras = json.loads(read(extras_file))
+    found['head'].update(caps=extras['caps'], walls=extras['walls'])
+    return found
+
+
+def viewer_code():
+    app = '\n'.join(read(f'{HERE}/src/{name}.js') for name in SOURCES)
+    return f'(()=>{{"use strict";\n{app}\n}})();'
+
+
+def fill(page, **parts):
+    """Puts each part in place of its <!--NAME--> mark in shell.html."""
+    for name, content in parts.items():
+        assert f'<!--{name}-->' in page, f'<!--{name}--> is missing from shell.html'
+        page = page.replace(f'<!--{name}-->', content)
+    return page
+
+
+def poster(address):
+    """The loading picture: the first frame of the opening flight, so the live house takes over without a jump.
+    The camera only depends on whether the screen is upright, and the picture is cropped at the sides, like the 3D view."""
+    return (f'<picture><source media="(orientation:portrait)" srcset="{address("tall")}">'
+            f'<img src="{address("wide")}" alt="" fetchpriority="high"></picture>')
+
+
+def poster_file(name):
+    return read(f'{HERE}/poster/{name}.webp', 'rb')
+
+
 def house_data(packed, extras_file):
     """Every packed file as a text block. After each block, DL() tells the loading screen how much has arrived."""
-    head, extras = json.loads(read(f'{packed}/head.json')), json.loads(read(extras_file))
-    head.update(caps=extras['caps'], walls=extras['walls'])
-    blocks = [json_block('head', head)]
-    blocks += [json_block(k, json.loads(read(f'{packed}/{k}.json'))) for k in ('s_head', 't_head')]
+    blocks = [json_block(name, head) for name, head in heads(packed, extras_file).items()]
     for name, ext in (os.path.splitext(f) for f in sorted(os.listdir(packed))):
         if ext in ('.webp', '.bin'):
             blocks.append(data_block(name, base64.b64encode(read(f'{packed}/{name}{ext}', 'rb')).decode()))
@@ -62,11 +91,14 @@ def house_data(packed, extras_file):
 
 def main():
     packed, extras, three, target = sys.argv[1:5]
-    app = '\n'.join(read(f'{HERE}/src/{name}.js') for name in SOURCES)
-    page = read(f'{HERE}/shell.html')
-    for mark, content in (('<!--DATA-->', house_data(packed, extras)), ('/*THREE*/', read(three).replace('</script', '<\\/script')), ('/*APP*/', app)):
-        assert mark in page, f'{mark} is missing from shell.html'
-        page = page.replace(mark, content)
+    scripts = [read(three).replace('</script', '<\\/script'), viewer_code()]
+    page = fill(
+        read(f'{HERE}/shell.html'),
+        HEAD='',
+        POSTER=poster(lambda name: 'data:image/webp;base64,' + base64.b64encode(poster_file(name)).decode()),
+        DATA=house_data(packed, extras),
+        SCRIPTS='\n'.join(f'<script>{code}</script>' for code in scripts),
+    )
     with open(target, 'w') as f:
         f.write(page)
     print(target, round(len(page) / 1e6, 1), 'MB')

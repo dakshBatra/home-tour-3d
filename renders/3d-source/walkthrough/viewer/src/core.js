@@ -24,7 +24,20 @@ const Q = new URLSearchParams(location.search),
       return false;
     }
   })(),
-  LOW = Q.has('low') || CRASHED;
+  // a lighter version for weak devices: little memory, few cores, small texture limits, or no real graphics card
+  WEAK = (() => {
+    if (Q.has('hq')) return false;
+    if (navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2) return true;
+    const g = document.createElement('canvas').getContext('webgl2');
+    if (!g) return false;
+    const e = g.getExtension('WEBGL_debug_renderer_info'),
+      card = g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER),
+      tight = g.getParameter(g.MAX_TEXTURE_SIZE) < 8192;
+    g.getExtension('WEBGL_lose_context')?.loseContext();
+    return tight || /swiftshader|llvmpipe|software|basic render/i.test(card);
+  })(),
+  LOW = Q.has('low') || CRASHED || WEAK;
+if (TOUCH) document.body.classList.add('touch');
 const HALF = THREE.HalfFloatType;
 let H,
   HS,

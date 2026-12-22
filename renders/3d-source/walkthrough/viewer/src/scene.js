@@ -1,10 +1,8 @@
 // Builds the whole scene when the page opens: colours, light maps, rooms, furniture, street views, mirrors.
 
 async function loadAll(step) {
-  H = JSON.parse($('d-head').textContent);
-  $('d-head').remove();
-  HS = JSON.parse($('d-s_head').textContent);
-  $('d-s_head').remove();
+  H = await table('head');
+  HS = await table('s_head');
   if (HS.street) {
     const C = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'],
       cd = b => C[Math.round((((b % 360) + 360) % 360) / 45) % 8],
@@ -22,8 +20,7 @@ async function loadAll(step) {
       ` The front looks ${fr}. The streets, parks and mapped buildings around the house are from OpenStreetMap (© OpenStreetMap contributors, ODbL).`,
     );
   }
-  HT = JSON.parse($('d-t_head').textContent);
-  $('d-t_head').remove();
+  HT = await table('t_head');
   for (const p of HS.pal) {
     if (p.n == 'wlit') p.e = [0.46, 0.27, 0.125];
     if (p.n == 'wlit2') p.e = [0.36, 0.225, 0.115];
@@ -50,8 +47,6 @@ async function loadAll(step) {
   R.info.autoReset = false;
   scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = true;
-  const maxT = R.capabilities.maxTextureSize,
-    lmS = LOW || maxT < 8192 ? 2048 : 4096;
   step(0.04, 'Opening the plans');
   await nextFrame();
   // ---- palette
@@ -75,7 +70,7 @@ async function loadAll(step) {
   const pal = new THREE.DataTexture(pd, 8, NP, THREE.RGBAFormat, THREE.FloatType);
   pal.needsUpdate = true;
   // ---- colour look table
-  const lb = await inflate(b64('d-lut')),
+  const lb = await inflate(await bytes('lut')),
     la = new Uint8Array(64000 * 4);
   for (let i = 0; i < 64000; i++) {
     la[i * 4] = lb[i * 3];
@@ -127,26 +122,6 @@ async function loadAll(step) {
   noise.minFilter = THREE.LinearMipmapLinearFilter;
   noise.magFilter = THREE.LinearFilter;
   noise.needsUpdate = true;
-  step(0.08, 'Unrolling rugs and wood');
-  await nextFrame();
-  const ts = LOW ? 512 : 1024,
-    ids = [];
-  for (let i = 0; $('d-tile' + i); i++) ids.push('d-tile' + i);
-  const big = await layers(ids.slice(0, 2), ts, 4, 8, true),
-    tile = await layers(ids.slice(2), ts, 4, H.nt - 8, true, true);
-  step(0.3, 'Hanging the pictures');
-  await nextFrame();
-  const pic = await layers(['d-pics'], LOW ? 256 : 512, H.np, H.np, true);
-  step(0.36, 'Switching on the lights');
-  await nextFrame();
-  const lA = smoothMap(await bmp('d-lmA'), lmS);
-  step(0.48);
-  await nextFrame();
-  const lB = smoothMap(await bmp('d-lmB'), Math.min(lmS, 2048));
-  step(0.58, 'Placing the furniture');
-  await nextFrame();
-  const tA = smoothMap(await bmp('d-t_lmA'), lmS),
-    tB = smoothMap(await bmp('d-t_lmB'), Math.min(lmS, 2048));
   // ---- shared uniforms
   const SR = LOW ? 2048 : 4096,
     srt = new THREE.WebGLRenderTarget(SR, SR, {
@@ -169,11 +144,11 @@ async function loadAll(step) {
     uWB: { value: new THREE.Matrix3() },
     tLUT: F1(lut),
     tPal: F1(pal),
-    tLA: F1(lA),
-    tLB: F1(lB),
-    tTile: F1(tile),
-    tBig: F1(big),
-    tPic: F1(pic),
+    tLA: LIGHT.lmA,
+    tLB: LIGHT.lmB,
+    tTile: F1(null),
+    tBig: F1(null),
+    tPic: F1(null),
     tNoise: F1(noise),
     tShadow: F1(srt.depthTexture),
     uSM: { value: new THREE.Matrix4() },
@@ -199,6 +174,17 @@ async function loadAll(step) {
     srt,
     SR,
   };
+  // ---- pictures and baked light
+  step(0.08, 'Unrolling rugs and wood');
+  await nextFrame();
+  await loadTextures(false, () => step(0.3, 'Hanging the pictures'));
+  step(0.36, 'Switching on the lights');
+  await nextFrame();
+  for (const id of ['lmA', 'lmB', 't_lmA', 't_lmB']) {
+    await loadLight(id);
+    step({ lmA: 0.48, lmB: 0.58 }[id], id == 'lmB' ? 'Placing the furniture' : '');
+    await nextFrame();
+  }
   // ---- rooms
   const BX = {};
   for (const r of [...H.rooms, 'theatre']) {
@@ -235,8 +221,8 @@ async function loadAll(step) {
     if (r == 'rbal') u.uEnvP.value.set(4, 53.6, 5);
     if (r == 'stairs') u.uEnvP.value.set(16.2, 24.6, 5);
     if (r == 'theatre') {
-      u.tLA = F1(tA);
-      u.tLB = F1(tB);
+      u.tLA = LIGHT.t_lmA;
+      u.tLB = LIGHT.t_lmB;
       u.uEnvP.value.set(0.8, 44, 5);
     }
     const all = Object.assign({}, U, u),
@@ -269,7 +255,7 @@ async function loadAll(step) {
       }),
     });
     ROOM[r] = { id: r, g, u, rect: q, mean: m, lampT: 1, env: null, dirty: true, ...mats(all) };
-    if (OPEN4.includes(r)) ROOM[r].x4 = mats({ ...all, tLA: F1(tA), tLB: F1(tB) });
+    if (OPEN4.includes(r)) ROOM[r].x4 = mats({ ...all, tLA: LIGHT.t_lmA, tLB: LIGHT.t_lmB });
   }
   ROOM.stairs_cp.u.tEnv = ROOM.stairs.u.tEnv;
   for (const k of ['lm', 'vc', 'tr', 'ta'])
@@ -279,83 +265,9 @@ async function loadAll(step) {
       uMean: ROOM.stairs.u.uMean,
     });
   // ---- geometry
-  const D = await inflate(b64('d-geo'));
-  step(0.66);
-  await nextFrame();
-  const add = (gr, kind, geo, rm) => {
-    const m = new THREE.Mesh(geo, rm[kind]);
-    m.renderOrder = kind == 'tr' ? 10 : 0;
-    gr.add(m);
-    if (kind == 'tr') {
-      const a = new THREE.Mesh(geo, rm.ta);
-      a.renderOrder = 10;
-      m.add(a);
-    }
-    return m;
-  };
-  let cnt = 0;
-  for (const G of H.groups) {
-    const [id, kind] = G,
-      g = geom(D, G, H);
-    if (ROOM[id]) {
-      const m = add(ROOM[id].g, kind, g, ROOM[id]);
-      if (ROOM[id].x4) m.userData.f4 = false;
-      if (id == 'stairs' || id == 'stairs_cp')
-        for (const s of [-1, 1]) {
-          const k = add(ROOM[id].g, kind, g, ROOM[id]);
-          k.position.z = s * H.RS;
-          k.userData.copy = 1;
-        }
-      if (id == 'stairs_cp') m.visible = false;
-    } else {
-      const d = H.mv[id];
-      let M = MOV[id];
-      if (!M) {
-        M = MOV[id] = { id, ...d, g: new THREE.Group(), open: 0, want: 0, ms: [] };
-        M.g.matrixAutoUpdate = false;
-        (d.kind == 'door' || d.kind == 'lift' ? scene : ROOM[d.room].g).add(M.g);
-      }
-      M.ms.push(add(M.g, kind, g, ROOM[d.room]));
-    }
-    if (++cnt % 40 == 0) {
-      step(0.66 + (0.14 * cnt) / H.groups.length);
-      await nextFrame();
-    }
-  }
-  // ---- the 4th floor: the home theatre in place of Bedroom-2, Dressing room 2, the store and the washing area, and the open living room, kitchen and lounge
-  // (shown instead of the usual ones on that floor only); the picture on the theatre's 150 inch screen
-  {
-    const DT = await inflate(b64('d-t_geo'));
-    for (const G of HT.groups) {
-      const r = ROOM[G[0]];
-      if (G[0] == 'theatre') add(r.g, G[1], geom(DT, G, H), r);
-      else {
-        const m = add(r.g, G[1], geom(DT, G, H), r.x4);
-        m.userData.f4 = true;
-        m.visible = false;
-      }
-    }
-    const x = -10.61,
-      y0 = 39.85,
-      y1 = 50.75,
-      z0 = 2.085,
-      z1 = 8.215,
-      sg = new THREE.BufferGeometry();
-    sg.setIndex([0, 1, 2, 0, 2, 3]);
-    sg.setAttribute('position', new THREE.Float32BufferAttribute([x, y0, z0, x, y1, z0, x, y1, z1, x, y0, z1], 3));
-    sg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-    const sm = new THREE.Mesh(
-      sg,
-      raw(
-        QVS,
-        QFS,
-        { tS: { value: tex2(await bmp('d-t_scr'), { mip: true, an: 4, srgb: false }) }, uK: { value: 0.92 } },
-        { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 },
-      ),
-    );
-    ROOM.theatre.g.add(sm);
-    U.screen = sm;
-  }
+  await placeRooms(await inflate(await bytes('geo')), H.groups, p => step(0.66 + 0.14 * p));
+  await placeFourth(await inflate(await bytes('t_geo')), HT.groups);
+  if (!WEB) await placeScreen();
   for (const m of Object.values(MOV)) {
     m.box = new THREE.Box3();
     for (const k of m.ms) m.box.union(k.geometry.boundingBox);
@@ -464,7 +376,7 @@ async function loadAll(step) {
   await loadSite(step);
   step(0.93, 'Opening the curtains');
   await nextFrame();
-  await setPano(1);
+  if (!WEB) await setPano(1); // online it comes with the rooms (furnish.js)
   // ---- mirrors
   U.mirrors = [];
   for (const q of H.mir) {
@@ -589,30 +501,28 @@ async function loadAll(step) {
   await nextFrame();
 }
 
-let panoFloor = 0,
-  panoC = {};
+// the view from the windows, painted on a curved wall in front (w) and behind (e); each floor has its own
+let panoFloor = 0;
+const panoC = {}; // picture -> its texture, once somebody has asked for it
 async function setPano(f) {
   if (panoFloor == f) return;
   panoFloor = f;
-  for (const s of ['w', 'e']) {
-    const u = U.pano[s].material.uniforms;
-    for (const [k, q] of [
-      ['tP', 'pano_'],
-      ['tN', 'night_'],
-    ]) {
-      const id = q + s + (f - 1);
-      if (!panoC[id]) {
-        let b = await createImageBitmap(new Blob([panoRaw(id)], { type: 'image/webp' }), {
-          colorSpaceConversion: 'none',
-          premultiplyAlpha: 'none',
+  try {
+    for (const s of ['w', 'e'])
+      for (const [slot, name] of [
+        ['tP', 'pano_'],
+        ['tN', 'night_'],
+      ]) {
+        const id = name + s + (f - 1);
+        panoC[id] ||= bmp(id).then(b => tex2(b, { srgb: slot == 'tP', mip: slot == 'tP', an: 4 }));
+        const t = await panoC[id].catch(e => {
+          delete panoC[id];
+          throw e;
         });
-        panoC[id] = tex2(b, { srgb: k == 'tP', mip: k == 'tP', an: 4 });
+        if (panoFloor == f) U.pano[s].material.uniforms[slot].value = t;
       }
-      if (panoFloor == f) u[k].value = panoC[id];
-    }
+  } catch (e) {
+    console.warn('The view from the windows did not arrive:', e);
+    if (panoFloor == f) panoFloor = 0; // so that it is tried again
   }
-}
-const panoD = {};
-function panoRaw(id) {
-  return panoD[id] || (panoD[id] = b64('d-' + id));
 }

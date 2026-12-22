@@ -2,18 +2,15 @@
 
 // start
 async function boot() {
-  const step = (p, t) => {
-    $('pbar').style.transform = `scaleX(${0.5 + p * 0.5})`;
-    if (t) $('ptext').textContent = t;
-  };
+  const step = (p = LOAD.p, t) => PREP(p, t);
   try {
     if (!window.DecompressionStream)
       throw Error('This browser is too old. Please use a current Chrome, Edge, Safari or Firefox.');
     await loadAll(step);
     cam = new THREE.PerspectiveCamera(62, 1, 0.08, 1500);
-    GRID[1] = buildGrid(b64('d-grid'), H.grid);
-    GRID[0] = buildGrid(await inflate(b64('d-s_grid')), HS.grid);
-    GRID[2] = buildGrid(await inflate(b64('d-t_grid')), H.grid);
+    GRID[1] = buildGrid(await bytes('grid'), H.grid);
+    GRID[0] = buildGrid(await inflate(await bytes('s_grid')), HS.grid);
+    GRID[2] = buildGrid(await inflate(await bytes('t_grid')), H.grid);
     useGrid(1);
     UN = Object.values(ROOM).concat(Object.values(SITE));
     for (const m of Object.values(MOV)) {
@@ -55,10 +52,7 @@ async function boot() {
     setTime(dusk());
     for (const r of UN) r.u.uLamp.value = r.lampT;
     lookTo(9.7, 22.3, -3.2, 30.6, -0.07);
-    for (const r of UN)
-      r.g.traverse(m => {
-        if (m.isMesh && m.geometry.attributes.colA) m.userData.vc = m.material.transparent ? 0 : 1;
-      });
+    markSmall();
     size();
     miniInit();
     renderShadow();
@@ -96,6 +90,8 @@ async function boot() {
       if (!Q.has('hold')) opening();
     });
     window.READY = true;
+    window.FULL = !WEB;
+    if (WEB) furnish();
   } catch (e) {
     console.error(e);
     $('err').hidden = false;

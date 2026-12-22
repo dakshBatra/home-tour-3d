@@ -12,3 +12,6 @@ renders/3d-source/walkthrough/site/real_street.json
 renders/3d-source/walkthrough/packed_real/
 real-street/
 renders/3d-source/walkthrough/site/real.py
+
+# The online version, built by build_web.sh
+renders/3d-source/walkthrough/web/
