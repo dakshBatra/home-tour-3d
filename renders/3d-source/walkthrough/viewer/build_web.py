@@ -15,7 +15,7 @@ import subprocess
 import sys
 import zlib
 
-from build import HERE, fill, heads, poster, poster_file, read, rounded, viewer_code
+from build import HERE, fill, heads, poster, poster_file, read, rounded, style, viewer_code
 
 # rooms you can see from the street; their small things are left out of that view too, except on the balcony
 SEEN = {'ext', 'fbal', 'bed1', 'kitchen', 'living', 'dress1', 'stairs', 'stairs_cp', 'lift'}
@@ -56,10 +56,10 @@ def split_model(model, head, data):
     return first, later
 
 
-def smaller(code):
-    """The script without comments and spaces. Needs Node; without it the page still works, just a little larger."""
+def smaller(code, kind='js'):
+    """A script or stylesheet without comments and spaces. Needs Node; without it the page still works, just a little larger."""
     try:
-        return subprocess.run(['npx', '--yes', 'esbuild@0.28.2', '--minify', '--target=es2022', '--legal-comments=inline'],
+        return subprocess.run(['npx', '--yes', 'esbuild@0.28.2', f'--loader={kind}', '--minify', '--target=es2022', '--legal-comments=inline'],
                               input=code, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError) as e:
         print('Could not shorten the script, using it as it is:', getattr(e, 'stderr', e))
@@ -100,8 +100,11 @@ def main():
     app = put('app', '.js', smaller(read(three) + '\n' + viewer_code()).encode())
     loader = smaller(read(f'{HERE}/web.js').replace('FILE_LIST', json.dumps(files, separators=(',', ':'))))
     page = fill(
-        read(f'{HERE}/shell.html'),
+        read(f'{HERE}/page.html'),
         HEAD=f'<script defer fetchpriority="high" src="{app}"></script>\n<script>{loader}</script>',
+        FAVICON=read(f'{HERE}/favicon.html'),
+        STYLE=f'<style>{smaller(style(), "css")}</style>',
+        ICONS=read(f'{HERE}/icons.svg').replace('\n', ''),
         POSTER=poster(lambda name: put(f'poster_{name}', '.webp', poster_file(name))),
         DATA='',
         SCRIPTS='',

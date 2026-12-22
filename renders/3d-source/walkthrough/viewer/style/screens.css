@@ -1,0 +1,969 @@
+/* Where everything sits, screen by screen: loading, the building, walking, the dollhouse, the tour and saved views.
+   body[data-mode] is the current screen; body[data-ext] the stage of the view from outside. */
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: 0;
+  touch-action: none;
+}
+#fade {
+  position: fixed;
+  inset: 0;
+  background: var(--ground);
+  opacity: 0;
+  pointer-events: none;
+}
+#fade.on {
+  opacity: 1;
+}
+
+/* loading */
+#welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 max(7vw, var(--right)) max(9vh, var(--bottom)) max(7vw, var(--left));
+  background: var(--ground);
+}
+#welcome img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#welcome::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent, rgba(12, 12, 22, 0.9));
+}
+#welcome.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#welcome h1,
+#prog {
+  position: relative;
+  z-index: 1;
+}
+#welcome h1 {
+  margin-bottom: var(--s5);
+  font-size: var(--t-hero);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+#prog {
+  width: min(420px, 100%);
+}
+#prog i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(217, 179, 119, 0.28);
+  overflow: hidden;
+}
+#pbar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+#ptext {
+  margin-top: var(--s3);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+#err {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  padding: 8vw;
+  background: var(--ground);
+  text-align: center;
+}
+
+/* the building */
+#brand,
+#skip,
+#pickbox {
+  position: fixed;
+  opacity: 0;
+  visibility: hidden;
+}
+body[data-ext="intro"].ready :is(#skip, #brand),
+body[data-ext="pick"] :is(#brand, #pickbox) {
+  opacity: 1;
+  visibility: visible;
+}
+#brand {
+  left: calc(var(--left) + var(--s4));
+  top: calc(var(--top) + var(--s2));
+  pointer-events: none;
+  font: 400 clamp(24px, 2.3vw, 34px) / 1.1 var(--serif);
+  text-shadow: var(--halo);
+}
+#skip {
+  right: var(--right);
+  bottom: var(--bottom);
+  min-height: var(--touch);
+  padding: 0 var(--s5);
+  background: var(--surface);
+}
+#pickbox {
+  right: calc(var(--right) + var(--s4));
+  top: 50%;
+  width: 324px;
+  padding: var(--s4) var(--s2) var(--s2);
+  transform: translateY(-50%);
+}
+#pickbox h2 {
+  padding: 0 var(--s2) var(--s3);
+  font-size: var(--t-xl);
+  line-height: 1.2;
+}
+#floors {
+  display: grid;
+  gap: 2px;
+}
+#floors .card {
+  background: none;
+  padding: 10px var(--s2);
+}
+#floors .card.on {
+  background: var(--fill);
+}
+#ov {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+}
+#ovp {
+  fill: rgba(255, 214, 150, 0.07);
+  stroke: #ffe2b0;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+#ovl {
+  fill: none;
+  stroke: #ffe2b0;
+  stroke-width: 1.2;
+}
+#ftag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: none;
+  align-items: center;
+  gap: var(--s3);
+  max-width: 330px;
+  padding: var(--s3) var(--s4) var(--s3) var(--s3);
+  pointer-events: none;
+}
+#ftag b {
+  display: block;
+  font: 400 var(--t-l) / 1.2 var(--serif);
+}
+#ftag small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-s);
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+/* walking: room name, map, menu bar */
+#label {
+  position: fixed;
+  left: var(--left);
+  top: var(--top);
+  max-width: min(420px, 100vw - 220px);
+  padding: 10px 18px 11px;
+  pointer-events: none;
+}
+#lname {
+  font: 400 var(--t-xl) / 1.15 var(--serif);
+}
+#lsize {
+  margin-top: 2px;
+  font-size: var(--t-s);
+  color: var(--accent);
+}
+#mapbox {
+  position: fixed;
+  right: var(--right);
+  top: var(--top);
+  width: 158px;
+  padding: 6px;
+}
+#mini {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-s);
+  background: #ddd3c1;
+  cursor: pointer;
+}
+#mapfoot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s1);
+  padding: 6px 4px 2px;
+  font-size: var(--t-xs);
+  color: var(--accent);
+  white-space: nowrap;
+}
+#floor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#bar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--bottom);
+  display: flex;
+  gap: 2px;
+  height: var(--bar);
+  padding: 5px;
+  border-radius: var(--r-l);
+  transform: translateX(-50%);
+}
+#bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 0 14px 0 11px;
+  border-radius: calc(var(--r-l) - 5px);
+  font-size: var(--t-m);
+  font-weight: 500;
+  white-space: nowrap;
+}
+#bar .icon {
+  color: var(--accent);
+}
+#bar button.on {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+#bar button.on .icon {
+  color: inherit;
+}
+#bar button:focus-visible {
+  outline-offset: -2px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--above-bar) + var(--s2));
+  width: max-content;
+  max-width: min(520px, 100vw - 2 * var(--edge));
+  padding: 11px 18px;
+  background: var(--sheet);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+#toast.show {
+  opacity: 1;
+}
+body[data-mode="ext"] #toast {
+  bottom: var(--bottom);
+}
+body.dolling #toast {
+  bottom: auto;
+  top: var(--top);
+}
+#cross {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+#cross.on {
+  background: #d9b377;
+  transform: scale(1.9);
+}
+#hint {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 22px);
+  color: #fff;
+  text-shadow: 0 1px 4px #000, 0 0 2px #000;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* walking on a touch screen: the round pad and its three buttons */
+#pad,
+#padr {
+  display: none;
+  position: fixed;
+  bottom: calc(var(--above-bar) + var(--s1));
+}
+#pad {
+  left: var(--left);
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#pad svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.8;
+}
+#pad .f {
+  fill: currentColor;
+}
+#pad .s {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+#knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin: -25px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--raise-more);
+  pointer-events: none;
+}
+#pad.on #knob {
+  background: var(--fill);
+}
+#padr {
+  right: var(--right);
+  flex-wrap: wrap;
+  gap: var(--s2);
+  width: 138px;
+}
+#padr button {
+  flex: 1 1 60px;
+  height: 52px;
+  border-radius: 26px;
+  font-size: var(--t-s);
+  font-weight: 500;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+#padr #run {
+  flex-basis: 100%;
+  height: var(--touch);
+}
+#padr .tri {
+  width: 10px;
+  height: 10px;
+  margin: 0 6px;
+  fill: currentColor;
+}
+#padr button.on {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+/* the menus' own contents */
+.ground #jlist,
+body:not(.ground) #glist {
+  display: none;
+}
+#jlist .card,
+#glist .card {
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+}
+#fl5 {
+  display: grid;
+  gap: 6px;
+}
+.vrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.vrow b {
+  flex: 1;
+  font-weight: 400;
+}
+.vrow .btn {
+  min-width: var(--touch);
+  padding: 0;
+}
+#now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+}
+#tlab {
+  font: 400 var(--t-2xl) / 1.2 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+#slab {
+  font-size: var(--t-s);
+  color: var(--soft);
+}
+/* the day's sky from midnight to midnight; daylight.js moves sunrise and sunset with the date */
+#time {
+  --track: linear-gradient(
+    90deg,
+    #2d3058 calc(var(--rise, 25%) - 7%),
+    #c98a6a var(--rise, 25%),
+    #9cc3de calc(var(--rise, 25%) + 9%),
+    #8bbce0 50%,
+    #a9c4d2 calc(var(--set, 75%) - 9%),
+    #e39a5c var(--set, 75%),
+    #2d3058 calc(var(--set, 75%) + 7%)
+  );
+}
+.times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: var(--s3);
+}
+.times .btn {
+  padding: 0 var(--s2);
+  font-size: var(--t-s);
+}
+.setting {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--touch);
+  font-size: var(--t-s);
+}
+.setting > span:first-child {
+  color: var(--soft);
+}
+.setting .choices {
+  grid-column: 2 / -1;
+}
+#dlab {
+  min-width: 48px;
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* tour and saved view */
+#tourbar,
+#viewbar {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: var(--above-bar);
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--edge));
+  padding: 5px;
+  transform: translateX(-50%);
+}
+#tcount {
+  padding: 0 var(--s3);
+  font-size: var(--t-s);
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the dollhouse: room names on the model, and who lives here */
+#tags button {
+  display: none;
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 4px 10px 5px;
+  border-radius: var(--r-s);
+  background: var(--surface);
+  text-align: center;
+  white-space: nowrap;
+}
+#tags b {
+  display: block;
+  font-size: var(--t-s);
+  font-weight: 500;
+  line-height: 1.25;
+}
+#tags span {
+  display: block;
+  font-size: var(--t-xs);
+  line-height: 1.25;
+  color: var(--accent);
+}
+#tags[data-g="1"] [data-g],
+#tags[data-g="0"] button:not([data-g]) {
+  display: none !important;
+}
+.touch #tags button {
+  pointer-events: none;
+}
+#whobox {
+  display: none;
+  position: fixed;
+  right: calc(var(--right) + var(--s2));
+  top: 50%;
+  width: 300px;
+  padding: var(--s5);
+  transform: translateY(-50%);
+}
+#whotop {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+#whof {
+  font-size: var(--t-s);
+  color: var(--accent);
+}
+#who {
+  font-size: var(--t-xl);
+  line-height: 1.15;
+}
+#whod {
+  margin: var(--s4) 0;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.actions {
+  display: grid;
+  gap: var(--s2);
+}
+.actions .btn {
+  min-height: var(--touch);
+}
+
+/* what is shown on which screen */
+.touch[data-mode="walk"] #pad {
+  display: block;
+}
+.touch[data-mode="walk"] #padr {
+  display: flex;
+}
+body[data-mode="walk"]:not(.touch) #cross,
+body[data-mode="doll"] #tags button,
+body[data-mode="doll"] #whobox {
+  display: block;
+}
+body[data-mode="tour"] #tourbar,
+body[data-mode="view"] #viewbar {
+  display: flex;
+}
+body[data-mode="doll"] :is(#mapbox, #label),
+body:not([data-mode="walk"]) #hint,
+body.pan #whobox,
+body.clean #whobox {
+  display: none;
+}
+body:is([data-mode="load"], [data-mode="ext"], [data-mode="dive"]) .hud,
+body[data-mode="dive"] #tags button {
+  visibility: hidden;
+}
+body:is([data-mode="ext"], [data-mode="dive"]) :is(#pad, #padr),
+.clean :is(.hud, #label, #pad, #padr, #cross, #hint) {
+  display: none !important;
+}
+
+/* between the pad and its buttons, tips have to be narrow */
+.touch[data-mode="walk"] #toast {
+  max-width: min(520px, 100vw - 330px - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+
+/* ---------- laptop with little height ---------- */
+@media (max-height: 620px) {
+  .panel {
+    max-height: calc(100dvh - var(--above-bar) - var(--s2) - env(safe-area-inset-top));
+  }
+  #whobox {
+    padding: var(--s4);
+  }
+}
+
+/* ---------- upright tablets and phones: choices sit under the house, not on top of it ---------- */
+@media (orientation: portrait) {
+  #pickbox {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: var(--bottom);
+    width: min(560px, 100vw - 2 * var(--edge));
+    transform: translateX(-50%);
+  }
+  #whobox {
+    left: 50%;
+    right: auto;
+    top: var(--top);
+    width: min(560px, 100vw - 2 * var(--edge));
+    padding: var(--s4);
+    transform: translateX(-50%);
+  }
+  #whod {
+    margin: var(--s3) 0;
+  }
+  #whobox .note {
+    display: none;
+  }
+  .actions {
+    grid-template-columns: 1fr 1fr 1.4fr;
+  }
+}
+
+/* ---------- small tablets: the bar needs shorter gaps ---------- */
+@media (max-width: 860px) {
+  #bar button {
+    gap: 6px;
+    padding: 0 10px 0 8px;
+    font-size: var(--t-s);
+  }
+  #bar .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  :root {
+    --edge: 10px;
+    --bar: 58px;
+    --t-xl: 21px;
+    --t-2xl: 27px;
+  }
+  #bar {
+    width: calc(100vw - 2 * var(--edge));
+    padding: 4px;
+    gap: 0;
+  }
+  #bar button {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 0;
+    font-size: var(--t-tab);
+    line-height: 1.1;
+  }
+  #bar .icon {
+    width: 22px;
+    height: 22px;
+  }
+  #label {
+    max-width: calc(100vw - 150px);
+    padding: 8px 14px 9px;
+  }
+  #lsize {
+    font-size: var(--t-xs);
+  }
+  #mapbox {
+    width: 116px;
+    padding: 5px;
+  }
+  #mapfoot {
+    padding: 5px 2px 1px;
+  }
+  #mapdir {
+    display: none;
+  }
+  #brand {
+    left: calc(var(--left) + var(--s2));
+  }
+  .panel {
+    width: calc(100vw - 2 * var(--edge));
+  }
+  #toast,
+  .touch[data-mode="walk"] #toast {
+    width: calc(100vw - 2 * var(--edge));
+    max-width: none;
+  }
+  .touch[data-mode="walk"] #toast {
+    bottom: calc(var(--above-bar) + 128px + var(--s4));
+  }
+  body:is([data-mode="tour"], [data-mode="view"]) #toast {
+    bottom: calc(var(--above-bar) + 70px);
+  }
+  body[data-mode="ext"] #toast {
+    bottom: auto;
+    top: calc(var(--top) + 52px);
+  }
+  #pickbox {
+    padding: var(--s3) 6px 6px;
+  }
+  #pickbox h2 {
+    padding: 0 var(--s2) 6px;
+    font-size: var(--t-l);
+  }
+  #floors .card {
+    padding: 5px var(--s2);
+  }
+  #whobox {
+    padding: var(--s3);
+  }
+  #whod {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .actions .btn {
+    padding: 0 6px;
+    font-size: var(--t-s);
+  }
+  #tags b {
+    font-size: var(--t-xs);
+  }
+  #tags span {
+    display: none;
+  }
+  :is(#tourbar, #viewbar) .btn {
+    min-width: var(--touch);
+    padding: 0 var(--s2);
+    font-size: var(--t-s);
+  }
+  #viewbar .icon {
+    display: none;
+  }
+  /* the arrows are enough here; the words stay for screen readers */
+  :is(#tprev, #tnext) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- short upright phones: a long tip must not reach the map ---------- */
+@media (max-width: 700px) and (max-height: 620px) and (orientation: portrait) {
+  #toast {
+    padding: 7px 14px;
+    font-size: var(--t-s);
+  }
+  #pickbox h2 {
+    padding-bottom: 2px;
+  }
+  #floors .card {
+    padding: 1px var(--s2);
+  }
+}
+
+/* small screens have no room for the walking buttons next to an open menu */
+@media (max-width: 700px), (max-height: 480px) {
+  body.pan :is(#pad, #padr) {
+    visibility: hidden;
+  }
+}
+
+/* ---------- phones held sideways ---------- */
+@media (max-height: 480px) {
+  :root {
+    --edge: 10px;
+    --bar: 46px;
+    --t-xl: 20px;
+    --t-2xl: 24px;
+  }
+  #bar {
+    padding: 3px;
+    border-radius: var(--r-m);
+  }
+  #bar button {
+    gap: 6px;
+    padding: 0 10px 0 8px;
+    font-size: var(--t-s);
+    border-radius: calc(var(--r-m) - 3px);
+  }
+  #bar .icon {
+    width: 18px;
+    height: 18px;
+  }
+  body.pan #label {
+    visibility: hidden;
+  }
+  #label {
+    padding: 6px 13px 7px;
+  }
+  #lsize {
+    font-size: var(--t-xs);
+  }
+  #mapbox {
+    width: 88px;
+    padding: 4px;
+  }
+  #mapfoot {
+    padding: 4px 2px 0;
+  }
+  #mapdir {
+    display: none;
+  }
+  #pad {
+    width: 108px;
+    height: 108px;
+  }
+  #knob {
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+  }
+  #padr {
+    gap: 6px;
+    width: 132px;
+  }
+  #padr button {
+    height: 44px;
+  }
+  #padr #run {
+    height: 40px;
+  }
+  #toast,
+  .touch[data-mode="walk"] #toast {
+    bottom: var(--above-bar);
+    width: max-content;
+    max-width: calc(100vw - 310px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    padding: 7px 14px;
+    font-size: var(--t-s);
+  }
+  body[data-mode="ext"] #toast {
+    top: auto;
+    bottom: var(--bottom);
+  }
+  .panel {
+    width: min(560px, 100vw - 2 * var(--edge));
+    max-height: calc(100dvh - var(--above-bar) - var(--s2) - env(safe-area-inset-top));
+  }
+  .panel > header {
+    padding: 4px 6px 0 var(--s4);
+  }
+  .panel h2 {
+    font-size: var(--t-l);
+  }
+  #pickbox {
+    right: var(--right);
+    width: 250px;
+    padding: var(--s2) 6px 6px;
+  }
+  #pickbox h2 {
+    padding: 0 var(--s2) 4px;
+    font-size: var(--t-m);
+  }
+  #floors .card {
+    min-height: 42px;
+    padding: 2px var(--s2);
+  }
+  #floors small {
+    display: none;
+  }
+  .lift {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  #whobox {
+    right: var(--right);
+    top: var(--top);
+    width: 236px;
+    max-height: calc(100dvh - var(--above-bar) - var(--top));
+    padding: var(--s3);
+    overflow: auto;
+    transform: none;
+  }
+  #whod,
+  #whobox .note {
+    display: none;
+  }
+  .actions {
+    gap: 5px;
+    margin-top: var(--s2);
+  }
+  .actions .btn {
+    min-height: 40px;
+    font-size: var(--t-s);
+  }
+  #tags button {
+    padding: 2px 7px 3px;
+  }
+  #tags b {
+    font-size: var(--t-xs);
+  }
+  #tags span {
+    display: none;
+  }
+  #welcome {
+    padding-bottom: max(6vh, var(--bottom));
+  }
+  #welcome h1 {
+    margin-bottom: var(--s3);
+  }
+}
+@media (max-height: 350px) {
+  :root {
+    --bar: 42px;
+  }
+  .fw {
+    display: none;
+  }
+  #tags button {
+    padding: 0 5px 1px;
+  }
+  #mapbox {
+    width: 70px;
+  }
+  #pad {
+    width: 96px;
+    height: 96px;
+  }
+  #knob {
+    width: 40px;
+    height: 40px;
+    margin: -20px;
+  }
+  #padr {
+    width: 128px;
+  }
+  #padr button {
+    height: 40px;
+  }
+  #padr #run {
+    height: 36px;
+  }
+  .actions .btn {
+    min-height: 36px;
+  }
+}

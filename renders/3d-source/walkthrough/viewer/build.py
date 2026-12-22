@@ -57,10 +57,17 @@ def viewer_code():
     return f'(()=>{{"use strict";\n{app}\n}})();'
 
 
+STYLES = ('tokens', 'parts', 'screens')  # later files may override earlier ones
+
+
+def style():
+    return '\n'.join(read(f'{HERE}/style/{name}.css') for name in STYLES)
+
+
 def fill(page, **parts):
-    """Puts each part in place of its <!--NAME--> mark in shell.html."""
+    """Puts each part in place of its <!--NAME--> mark in page.html."""
     for name, content in parts.items():
-        assert f'<!--{name}-->' in page, f'<!--{name}--> is missing from shell.html'
+        assert f'<!--{name}-->' in page, f'<!--{name}--> is missing from page.html'
         page = page.replace(f'<!--{name}-->', content)
     return page
 
@@ -93,8 +100,11 @@ def main():
     packed, extras, three, target = sys.argv[1:5]
     scripts = [read(three).replace('</script', '<\\/script'), viewer_code()]
     page = fill(
-        read(f'{HERE}/shell.html'),
+        read(f'{HERE}/page.html'),
         HEAD='',
+        FAVICON=read(f'{HERE}/favicon.html'),
+        STYLE=f'<style>\n{style()}</style>',
+        ICONS=read(f'{HERE}/icons.svg'),
         POSTER=poster(lambda name: 'data:image/webp;base64,' + base64.b64encode(poster_file(name)).decode()),
         DATA=house_data(packed, extras),
         SCRIPTS='\n'.join(f'<script>{code}</script>' for code in scripts),

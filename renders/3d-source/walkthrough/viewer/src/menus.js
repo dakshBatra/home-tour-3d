@@ -38,6 +38,15 @@ function jump(k) {
   fade(go);
   panel(null);
 }
+// lights up the room you are standing in
+function markHere() {
+  const z = zone(),
+    here = S.mode == 'doll' ? '' : !S.floor ? ({ gpark: 'xuv' }[z] ?? z) : (S.floor == 4 && { bed1: 'lounge', living: 'living4' }[z]) || z;
+  for (const b of document.querySelectorAll('#jlist button, #glist button')) {
+    b.classList.toggle('on', b.dataset.k == here);
+    b.dataset.k == here ? b.setAttribute('aria-current', 'location') : b.removeAttribute('aria-current');
+  }
+}
 let cur = null,
   pfrom = null;
 function panel(id) {
@@ -51,11 +60,12 @@ function panel(id) {
     b.setAttribute('aria-expanded', b.dataset.p == cur);
   });
   if (cur) $('toast').classList.remove('show');
+  if (cur == 'p-jump') markHere();
   if (cur) document.exitPointerLock?.();
   // opened from the keyboard: move focus into the menu, and give it back to the menu's button when the menu closes
   if (cur && kb) {
     pfrom = a;
-    [...$(cur).querySelectorAll('button,input')].find(e => e.offsetParent)?.focus();
+    [...$(cur).querySelectorAll('.scroll :is(button,input)')].find(e => e.offsetParent)?.focus();
   } else if (pfrom) {
     const p = pfrom,
       f = document.activeElement;
@@ -63,13 +73,16 @@ function panel(id) {
     if (!cur && (!f || f == document.body || $(p.dataset.p).contains(f))) p.focus();
   }
 }
+const setIcon = (button, name) => button.querySelector('use').setAttribute('href', '#i-' + name);
 function hud() {
   const m = S.mode;
   document.body.dataset.mode = m;
   if (m != 'walk' && (S.pad || (S.tb && Object.keys(S.tb).length))) padOff();
   $('bdoll').classList.toggle('on', m == 'doll');
   $('btour').classList.toggle('on', m == 'tour');
-  $('tplay').textContent = T && !T.play ? 'Resume' : 'Pause';
+  const paused = T && !T.play;
+  $('tplay').lastElementChild.textContent = paused ? 'Resume' : 'Pause';
+  setIcon($('tplay'), paused ? 'play' : 'pause');
 }
 function buildMenus() {
   const J = $('jlist');
@@ -97,7 +110,9 @@ function buildMenus() {
     const b = document.createElement('button');
     if (k == 'theatre' || k == 'lounge' || k == 'living4') b.dataset.f4 = 1;
     else if (MP4[k] || k == 'bed1' || k == 'dining' || k == 'living') b.dataset.f4 = 0;
-    b.innerHTML = `<b>${NAMES[k][0]}</b><span>${NAMES[k][1]}</span>`;
+    b.className = 'card';
+    b.dataset.k = k;
+    b.innerHTML = `<b>${NAMES[k][0]}</b><small>${NAMES[k][1]}</small>`;
     b.onclick = () => jump(k == 'living4' ? 'living' : k);
     J.append(b);
   }
@@ -120,14 +135,17 @@ function buildMenus() {
     'street',
   ]) {
     const b = document.createElement('button');
-    b.innerHTML = `<b>${GN[k][0]}</b><span>${GN[k][1] || 'Ground floor'}</span>`;
+    b.className = 'card';
+    b.dataset.k = k;
+    b.innerHTML = `<b>${GN[k][0]}</b><small>${GN[k][1] || 'Ground floor'}</small>`;
     b.onclick = () => jump(k);
     $('glist').append(b);
   }
   for (const f of [4, 3, 2, 1, 0]) {
     const b = document.createElement('button');
     b.dataset.f = f;
-    b.innerHTML = `<i>${f || 'G'}</i><span><b>${OWN[f]}</b><small>${FDET[f]}</small></span>`;
+    b.className = 'card';
+    b.innerHTML = `<i class="lift">${f || 'G'}</i><span><b>${OWN[f]}</b><small>${FDET[f]}</small></span>`;
     b.onclick = () => chooseFloor(f);
     b.onpointerenter = b.onfocus = () => hover(f);
     b.onpointerleave = b.onblur = () => hover(-1);
@@ -162,6 +180,7 @@ function buildMenus() {
     d.append(n);
     (by[VW[r]] || []).sort().forEach((k, i) => {
       const b = document.createElement('button');
+      b.className = 'btn';
       b.textContent = i + 1;
       b.title = k + '.jpg';
       b.setAttribute('aria-label', NAMES[r][0] + ' view ' + (i + 1));
@@ -236,7 +255,7 @@ function buildMenus() {
   $('date').oninput = e => setTime(undefined, +e.target.value);
   $('tplaysun').onclick = e => {
     S.play = !S.play;
-    e.target.classList.toggle('on', S.play);
+    e.currentTarget.classList.toggle('on', S.play);
   };
   $('tprev').onclick = () => tourGo(Math.max(0, T.i - 1), true);
   $('tnext').onclick = () => (T.i + 1 >= TL().length ? tourEnd() : tourGo(T.i + 1, true));
@@ -246,6 +265,7 @@ function buildMenus() {
   };
   $('tstop').onclick = endTour;
   document.querySelectorAll('#bar button[data-p]').forEach(b => (b.onclick = () => panel(b.dataset.p)));
+  document.querySelectorAll('.panel .close').forEach(b => (b.onclick = () => panel(null)));
   $('btour').onclick = () => (S.mode == 'tour' ? endTour() : (undoll(), startTour()));
   $('bbld').onclick = $('wback').onclick = toBuilding;
   $('wtour').onclick = () =>
@@ -319,7 +339,7 @@ function tell() {
   toast(
     (CRASHED ? 'The phone ran short of memory last time, so the picture is a little softer now. ' : '') +
       (TOUCH
-        ? 'Push the round pad to walk: up goes forward, down steps back, left and right turn. Drag the screen to look around. Tap a door or drawer to open it.'
+        ? 'Push the round pad to walk and turn. Drag the screen to look around. Tap a door or drawer to open it.'
         : 'W A S D to walk, mouse to look. Click a door, drawer or wardrobe to open it.'),
     CRASHED ? 9000 : 6500,
   );

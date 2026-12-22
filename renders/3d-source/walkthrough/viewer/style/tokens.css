@@ -1,0 +1,72 @@
+/* The design system's values. Every colour, size and distance in the menus comes from here.
+   Night is the base. By day (body[data-light=day], set from the sun in src/daylight.js) only the colours change. */
+:root {
+  /* type: the serif names places, the sans explains */
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Avenir Next", Avenir, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --t-tab: 11px; /* only under the icons of the phone menu */
+  --t-xs: 12px;
+  --t-s: 13px;
+  --t-m: 15px;
+  --t-l: 19px;
+  --t-xl: 24px;
+  --t-2xl: 31px;
+  --t-hero: clamp(42px, 7.4vw, 104px);
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  /* corners: things you press, things that hold them, the menu bar */
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 18px;
+
+  /* layout */
+  --edge: 16px; /* from the screen edge */
+  --bar: 52px; /* height of the menu bar */
+  --touch: 44px; /* smallest thing to tap */
+  --top: calc(var(--edge) + env(safe-area-inset-top));
+  --right: calc(var(--edge) + env(safe-area-inset-right));
+  --bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+  --left: calc(var(--edge) + env(safe-area-inset-left));
+  --above-bar: calc(var(--bottom) + var(--bar) + var(--s3));
+
+  /* motion */
+  --fast: 0.14s;
+  --calm: 0.32s;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* colour: navy ground, brass light, paper text */
+  --ground: #12121f;
+  --surface: rgba(24, 25, 43, 0.9);
+  --sheet: #18192b;
+  --raise: rgba(244, 237, 225, 0.07);
+  --raise-more: rgba(244, 237, 225, 0.15);
+  --line: rgba(217, 179, 119, 0.24);
+  --text: #f4ede1;
+  --soft: #cdc3b4;
+  --accent: #d9b377; /* icons, rings and small facts */
+  --fill: #d9b377; /* what is chosen */
+  --on-fill: #1d1710;
+  --shadow: 0 8px 28px rgba(8, 8, 20, 0.34);
+  --halo: 0 1px 3px rgba(10, 12, 28, 0.6), 0 1px 22px rgba(10, 12, 28, 0.8);
+}
+body[data-light="day"] {
+  --surface: rgba(250, 246, 239, 0.93);
+  --sheet: #faf6ef;
+  --raise: rgba(34, 35, 60, 0.06);
+  --raise-more: rgba(34, 35, 60, 0.13);
+  --line: rgba(34, 35, 60, 0.15);
+  --text: #22233c;
+  --soft: #55546a;
+  --accent: #7d5416;
+  --fill: #22233c;
+  --on-fill: #f6e3bf;
+  --shadow: 0 8px 28px rgba(30, 28, 48, 0.2);
+  --halo: 0 1px 2px rgba(255, 252, 246, 0.8), 0 0 22px rgba(255, 252, 246, 0.9);
+}

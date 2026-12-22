@@ -1,0 +1,272 @@
+/* The parts every screen is built from: buttons, cards, the lift's round floor buttons, sliders and panels. */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 var(--t-m) / 1.4 var(--sans);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 400;
+  font-family: var(--serif);
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* anything that floats over the house */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  box-shadow: var(--shadow);
+}
+
+/* button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 40px;
+  padding: 0 var(--s4);
+  border-radius: var(--r-s);
+  background: var(--raise);
+  font-size: var(--t-m);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn.main,
+.btn.on {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.btn.bare {
+  background: none;
+}
+.btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* card: a place to choose, with its name and one fact about it */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-s);
+  background: var(--raise);
+  text-align: left;
+}
+.card b,
+.card small {
+  display: block;
+}
+.card b {
+  font-weight: 500;
+}
+.card small {
+  font-size: var(--t-xs);
+  line-height: 1.35;
+  color: var(--soft);
+}
+.card.on {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.card.on small {
+  color: inherit;
+}
+
+/* floor number, like the round buttons in the lift: a brass ring that lights up when chosen */
+.lift {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font: 400 19px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+}
+.on > .lift,
+.lift.on {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.card.on > .lift {
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+
+/* a row of choices where one is on */
+.choices {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--r-s) + 3px);
+  background: var(--raise);
+}
+.choices .btn {
+  flex: 1;
+  min-height: 36px;
+  background: none;
+  font-size: var(--t-s);
+}
+.choices .btn.on {
+  background: var(--fill);
+}
+
+/* slider */
+input[type="range"] {
+  --knob: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+input[type="range"]:focus-visible {
+  outline-offset: -6px;
+  border-radius: var(--r-s);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--track, var(--raise-more));
+}
+input[type="range"]::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--track, var(--raise-more));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  margin-top: -6px;
+  border: 3px solid var(--sheet);
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 1.5px var(--fill), 0 2px 8px rgba(8, 8, 20, 0.4);
+}
+input[type="range"]::-moz-range-thumb {
+  width: calc(var(--knob) - 6px);
+  height: calc(var(--knob) - 6px);
+  border: 3px solid var(--sheet);
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: 0 0 0 1.5px var(--fill), 0 2px 8px rgba(8, 8, 20, 0.4);
+}
+
+/* panel: opens above the menu bar. Its list fades out at the edge while there is more to scroll to. */
+.panel {
+  position: fixed;
+  left: 50%;
+  bottom: var(--above-bar);
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100vw - 2 * var(--edge));
+  max-height: min(600px, 100dvh - var(--above-bar) - var(--top));
+  background: var(--sheet);
+  transform: translate(-50%, 0);
+}
+.panel:not(.open) {
+  opacity: 0;
+  visibility: hidden;
+}
+.panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s3) var(--s3) var(--s1) var(--s4);
+}
+.panel h2 {
+  font-size: var(--t-xl);
+  line-height: 1.2;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.scroll {
+  overflow: auto;
+  padding: var(--s1) var(--s4) var(--s5);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--s5)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--s5)), transparent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.note {
+  margin-top: var(--s3);
+  font-size: var(--t-s);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.touch .btn,
+.touch .close {
+  min-height: var(--touch);
+}

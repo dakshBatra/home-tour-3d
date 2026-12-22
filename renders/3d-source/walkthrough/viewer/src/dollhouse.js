@@ -4,6 +4,7 @@
 function whoFill(f) {
   $('who').textContent = OWN[f];
   $('whof').textContent = FT(f);
+  $('whon').textContent = f || 'G';
   $('whod').textContent =
     f == 4
       ? "Open plan: a living room seating 13 and dining for 10 by the kitchen's breakfast bar; a home theatre with 11 recliners and a snack bar behind its own wall. Wet kitchen, dressing room, 2 toilets, 2 balconies"

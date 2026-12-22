@@ -26,8 +26,8 @@ const TL = () => (S.floor == 4 ? TOUR4 : S.floor ? TOUR : GTOUR),
   TJ = k => (S.floor ? JP(k) : GJ[k]),
   TN = k => (S.floor ? NAMES[S.floor == 4 && k == 'living' ? 'living4' : k] : GN[k]);
 function startTour(i = 0) {
-  $('toast').classList.remove('show');
   leaveView();
+  $('toast').classList.remove('show');
   panel(null);
   S.lift = null;
   if (!S.floor) {

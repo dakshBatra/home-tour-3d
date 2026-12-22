@@ -81,5 +81,7 @@ function leaveView() {
   S.pitch = -0.05;
   setTime(S.time);
   S.view = null;
+  S.room = '';
+  roomLabel();
   hud();
 }

@@ -21,21 +21,28 @@ const fit = (w, h, fov) => {
     return Math.max(h / 2 / v, w / 2 / (v * a));
   },
   POR = () => innerWidth < innerHeight;
+// the front view on an upright screen: the building, from the gate to the roof, fills the space between the name and the list of floors
+let _hero;
+function heroTall() {
+  const H = innerHeight,
+    key = innerWidth + ' ' + H;
+  if (_hero?.key != key) {
+    const roof = 69,
+      gate = -4,
+      top = $('brand').offsetTop + $('brand').offsetHeight + 14,
+      bottom = Math.max($('pickbox').offsetTop - 8, top + H * 0.3),
+      tv = Math.tan((60 * Math.PI) / 360),
+      // no further back than 150 ft, or the trees in the park get in the way (on a very short screen the list then hides the gate)
+      r = clamp((H * (roof - gate)) / (2 * tv * (bottom - top)) + 8, fit(40, 1, 60), 150),
+      z = roof - ((H / 2 - top) * 2 * tv * (r - 8)) / H;
+    // the lower it has to aim, the more it looks down, so that the camera itself stays 22 ft up
+    _hero = { key, z, r, el: Math.max(0.045, Math.asin(Math.min(0.6, (22 - z) / r))) };
+  }
+  return { x: 4.4, y: 0, z: _hero.z, az: -Math.PI / 2, el: _hero.el, r: _hero.r, fov: 60 };
+}
 const C = {
   far: () => ({ x: -6, y: 0, z: 52, az: -Math.PI / 2 - 0.42, el: 0.17, r: POR() ? 430 : 372, fov: POR() ? 56 : 38 }),
-  hero: () => {
-    const p = POR(),
-      fov = p ? 60 : 46;
-    return {
-      x: 4.4 + (p ? 0 : 5.5),
-      y: 0,
-      z: p ? 16 : 31,
-      az: -Math.PI / 2,
-      el: 0.045,
-      r: p ? fit(42, 133, fov) : fit(64, 85, fov) + 5,
-      fov,
-    };
-  },
+  hero: () => (POR() ? heroTall() : { x: 9.9, y: 0, z: 31, az: -Math.PI / 2, el: 0.045, r: fit(64, 85, 46) + 5, fov: 46 }),
   close: f => {
     const p = POR(),
       fov = p ? 60 : 46;

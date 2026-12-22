@@ -19,6 +19,27 @@ const hhmm = t => {
     return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm');
   },
   CMP = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+// the menus follow the light in the house: paper by day, night blue once the sun is down (the gap avoids flicker at sunset)
+function menuLight() {
+  const b = document.body.dataset;
+  b.light = S.alt > (b.light == 'day' ? -0.5 : 1) ? 'day' : 'night';
+}
+// where the sun rises and sets on this date, for the sky drawn on the time slider
+let skyDay = 0;
+function skyTrack() {
+  if (skyDay == S.doy) return;
+  skyDay = S.doy;
+  const at = (a, b) => {
+      for (let i = 0; i < 12; i++) {
+        const m = (a + b) / 2;
+        sunAt(S.doy, m).alt > 0 == sunAt(S.doy, b).alt > 0 ? (b = m) : (a = m);
+      }
+      return ((a / 23.95) * 100).toFixed(1) + '%';
+    },
+    s = $('time').style;
+  s.setProperty('--rise', at(2, 12));
+  s.setProperty('--set', at(12, 22));
+}
 function setTime(t, doy) {
   if (t !== undefined) S.time = clamp(t, 0, 23.99);
   if (doy !== undefined) S.doy = doy;
@@ -37,6 +58,8 @@ function setTime(t, doy) {
   $('time').value = S.time;
   $('date').value = S.doy;
   $('dlab').textContent = d + ' ' + MON[m];
+  skyTrack();
+  menuLight();
   lamps();
 }
 function refLight(side) {
@@ -46,6 +69,7 @@ function refLight(side) {
   setSun(23, d, true);
   $('slab').textContent = 'Same light as the still picture';
   $('tlab').textContent = 'Picture light';
+  menuLight();
   lamps();
 }
 function lamps() {
