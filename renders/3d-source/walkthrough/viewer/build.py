@@ -1,12 +1,11 @@
 """Joins the viewer, three.js and the packed house into one index.html that works without internet.
 
-Usage: python3 build.py <packed folder> <packed_extras.json> <three.module.min.js> <output.html>
+Usage: python3 build.py <packed folder> <packed_extras.json> <three.bundle.js> <output.html>
 (build.sh calls it with the right paths.)
 """
 import base64
 import json
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,17 +23,6 @@ SOURCES = """
 def read(path, mode='r'):
     with open(path, mode) as f:
         return f.read()
-
-
-def three_as_script(path):
-    """three.js ships as a module, which a page opened from disk cannot load. Wrap it so it becomes the global THREE."""
-    code = read(path)
-    start = code.rindex('export{')
-    names = [n.split(' as ') if ' as ' in n else [n, n] for n in code[start + 7:code.rindex('}')].split(',')]
-    exports = ','.join(f'{public.strip()}:{private.strip()}' for private, public in names)
-    script = 'var THREE=(()=>{' + code[:start] + ';return{' + exports + '}})();'
-    assert 'import.meta' not in script and not re.search(r'\bimport\s*[{*"\']', script)
-    return script.replace('</script', '<\\/script')
 
 
 def rounded(value):
@@ -76,7 +64,7 @@ def main():
     packed, extras, three, target = sys.argv[1:5]
     app = '\n'.join(read(f'{HERE}/src/{name}.js') for name in SOURCES)
     page = read(f'{HERE}/shell.html')
-    for mark, content in (('<!--DATA-->', house_data(packed, extras)), ('/*THREE*/', three_as_script(three)), ('/*APP*/', app)):
+    for mark, content in (('<!--DATA-->', house_data(packed, extras)), ('/*THREE*/', read(three).replace('</script', '<\\/script')), ('/*APP*/', app)):
         assert mark in page, f'{mark} is missing from shell.html'
         page = page.replace(mark, content)
     with open(target, 'w') as f:

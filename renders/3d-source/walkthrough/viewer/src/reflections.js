@@ -23,9 +23,7 @@ function captureEnv(r, show) {
   U.cube.update(R, scene);
   r.env = U.pm.fromCubemap(U.cubeRT.texture, r.env);
   r.u.tEnv.value = r.env.texture;
-  const h = r.env.height,
-    mm = Math.log2(h) - 2;
-  r.u.uCT.value.set(1 / (3 * Math.max(Math.pow(2, mm), 112)), 1 / h, mm);
+  U.uEnvLod.value = r.env.texture.mipmaps.length - 1;
   U.uFog.value = fg;
   U.uEnvOn.value = e;
   U.uTM.value = 1;

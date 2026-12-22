@@ -33,12 +33,9 @@ void main(){int i=int(aux.x+.5);m0=texelFetch(tPal,ivec2(0,i),0);m1=texelFetch(t
  gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS =
   COMMON +
-  `#define ENVMAP_TYPE_CUBE_UV
-#define CUBEUV_TEXEL_WIDTH uCT.x
-#define CUBEUV_TEXEL_HEIGHT uCT.y
-#define CUBEUV_MAX_MIP uCT.z
-uniform float uDoll;uniform vec3 uCT;
-#include <cube_uv_reflection_fragment>
+  `uniform float uDoll,uEnvLod;uniform samplerCube tEnv;
+// tEnv holds the room blurrier and blurrier, one step per mip level: rough surfaces read the blurry ones (same rule as three.js)
+vec3 envAt(vec3 d,float rough){float r=saturate(rough);return textureLod(tEnv,d,uEnvLod*r*(2.-r)).rgb;}
 ` +
   TM +
   `in vec3 vP,vW,vN,vNl; flat in vec4 m0,m1,m2,m3,m4,m5; flat in vec2 vOff;
@@ -47,7 +44,7 @@ in vec2 vLm; uniform sampler2D tLA,tLB;
 #else
 in vec3 vA,vB;
 #endif
-uniform sampler2DArray tTile,tBig,tPic;uniform sampler2D tEnv,tNoise;uniform sampler2DShadow tShadow;uniform mat4 uSM;
+uniform sampler2DArray tTile,tBig,tPic;uniform sampler2D tNoise;uniform sampler2DShadow tShadow;uniform mat4 uSM;
 uniform vec3 uSkyT,uCam,uSunDir,uSunCol,uSkyCol,uBox0,uBox1,uEnvP,uMean;uniform float uLamp,uWest,uEast,uEnvOn,uClip,uSunOn,uSunR,uOut,uFade,uFog;uniform vec3 uHor,uAnti;
 vec3 back(vec3 d){return mix(vec3(.047,.043,.075),vec3(.125,.112,.178),.5+.5*d.z);}
 uniform vec2 uSh;uniform mat4 modelMatrix;
@@ -98,7 +95,7 @@ void main(){
  if(uSunOn*uSunR>.5&&nl>0.){float s=sh(vW,normalize(vN)); if(s>0.){vec3 hv=normalize(V+uSunDir);float r4=max(rough*rough,.03);r4*=r4;float nh=max(dot(N,hv),0.),dn=nh*nh*(r4-1.)+1.;float D=min(r4/(PI*dn*dn),8.);col+=s*nl*uSunCol*7.*(alb*(1.-metal)/PI+F0*D*.22);}}
  vec3 e=uMean*uLamp*.4+uSkyCol*.06;
  if(uEnvOn>.5){vec3 rd=reflect(-V,N);vec3 ir=1./(rd+vec3(1e-5));vec3 t1=(uBox0-vW)*ir,t2=(uBox1-vW)*ir,tm=max(t1,t2);float t=max(min(min(tm.x,tm.y),tm.z),0.);vec3 d=(vW+rd*t)-uEnvP;
-  e=textureCubeUV(tEnv,d,rough).rgb;vec4 k0=vec4(-1.,-.0275,-.572,.022),k1=vec4(1.,.0425,1.04,-.04),r=rough*k0+k1;float a4=min(r.x*r.x,exp2(-9.28*NoV))*r.x+r.y;vec2 ab=vec2(-1.04,1.04)*a4+r.zw;
+  e=envAt(d,rough);vec4 k0=vec4(-1.,-.0275,-.572,.022),k1=vec4(1.,.0425,1.04,-.04),r=rough*k0+k1;float a4=min(r.x*r.x,exp2(-9.28*NoV))*r.x+r.y;vec2 ab=vec2(-1.04,1.04)*a4+r.zw;
   float oc=1.;
   #ifndef TR
   oc=saturate(dot(irr,vec3(.3,.6,.1))/max(dot(uMean*uLamp+uSkyCol*.3,vec3(.3,.6,.1))*.55,.004));oc=mix(oc,1.,metal*.6);

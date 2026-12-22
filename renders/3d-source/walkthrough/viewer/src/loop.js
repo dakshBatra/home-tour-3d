@@ -243,10 +243,7 @@ function fillEnv(r) {
   for (const k in ROOM)
     if (!ROOM[k].u.tEnv.value) {
       const a = ROOM[r]?.env || ROOM.living.env || SITE.gpark.env;
-      if (a) {
-        ROOM[k].u.tEnv.value = a.texture;
-        ROOM[k].u.uCT.value.copy((ROOM[r]?.env ? ROOM[r] : ROOM.living.env ? ROOM.living : SITE.gpark).u.uCT.value);
-      }
+      if (a) ROOM[k].u.tEnv.value = a.texture;
     }
 }
 function size() {

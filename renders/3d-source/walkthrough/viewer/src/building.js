@@ -57,7 +57,6 @@ async function loadSite(step) {
       uSunR: F1(r == 'gl' || BXS[r] ? 0 : 1),
       uOut: F1(0.4),
       tEnv: F1(null),
-      uCT: V3(1 / 768, 1 / 1024, 8),
       uMean: V3(...m.lamp),
       uSkyT: V3(...(L3(m.sky) > 0.004 ? m.sky.map(v => v / L3(m.sky)) : [1, 1, 1])),
       uBox0: BXS[r] ? V3(...BXS[r].slice(0, 3)) : inn ? V3(-12, -30, 0) : V3(-400, -400, -14),
@@ -233,7 +232,6 @@ function captureSite(r) {
   for (const k in ENVOF)
     if (ENVOF[k] == r) {
       SITE[k].u.tEnv.value = SITE[r].u.tEnv.value;
-      SITE[k].u.uCT.value.copy(SITE[r].u.uCT.value);
     }
   for (const k of Object.keys(SITE)) SITE[k].g.visible = false;
 }

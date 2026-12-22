@@ -139,12 +139,9 @@ function smoothMap(img, size) {
   g.deleteProgram(p);
   img.close && img.close();
   R.resetState();
-  const T = new THREE.Texture();
+  const T = new THREE.ExternalTexture(dst); // already on the graphics card: three.js only has to bind it
   T.flipY = false;
   T.generateMipmaps = false;
-  const q = R.properties.get(T);
-  q.__webglTexture = dst;
-  q.__webglInit = true;
-  q.__version = 0;
+  T.minFilter = T.magFilter = THREE.LinearFilter;
   return T;
 }

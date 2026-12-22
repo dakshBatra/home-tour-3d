@@ -4,7 +4,7 @@
 |---|---|
 | `viewer/` | The page. `shell.html` is the page itself, `src/` the JavaScript (one job per file, the first line of each says which), and `build.py` joins them. `src/rooms.js` holds everything about each room: name, size, where you stand, where its label sits, how bright it is. |
 | `packed/`, `packed_extras.json` | The model, baked light and textures, ready for the viewer. |
-| `three.module.min.js` | Three.js r170, MIT licence. |
+| `three.bundle.js` | Three.js r188, MIT licence: only the parts the viewer uses, made by `update-three.sh`. |
 | `model/` | Blender 5.3 scripts for the rooms, the light bake and the packer. |
 | `site/` | Blender scripts for the ground floor (rooms in `rooms.py`, setback and gates in `front.py`), the four cars, the front of the building and the street, with their own bake (`fullbake.sh 320 512`) and packer (`spack.py`). `span.py` and `pconv.py` render the street views seen from the balconies. |
 | `theatre/` | Blender scripts for the 4th floor: the theatre and the open plan around it. Model (`tmodel.py` builds the floor from the first floor scripts, `theatre.py` the theatre, `open4.py` the lounge, the kitchen peninsula, the console and the theatre curtain), bake (`tfull.sh`, with a second pass for the inside of the cupboards) and packer (`tpack.py`, which writes the `t_*` files in `packed/`). The viewer swaps in the 4th floor kitchen, living room and lounge (`use4` in `viewer/src/state.js`). |
