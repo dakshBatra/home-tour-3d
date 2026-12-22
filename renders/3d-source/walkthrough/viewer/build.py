@@ -1,20 +1,88 @@
-# joins everything into one index.html
-import sys,base64,json,re,os
-D=os.path.dirname(os.path.abspath(__file__)); DATA,EX,THREE,OUT=sys.argv[1:5]
-t=open(THREE).read(); i=t.rindex('export{'); ex=t[i+7:t.rindex('}')]; pairs=[p.split(' as ') if ' as ' in p else [p,p] for p in ex.split(',')]
-three='var THREE=(()=>{'+t[:i]+';return{'+','.join(f'{b.strip()}:{a.strip()}' for a,b in pairs)+'}})();'
-assert 'import.meta' not in three and not re.search(r'\bimport\s*[{*"\']',three); three=three.replace('</script','<\\/script')
-h=json.load(open(DATA+'/head.json')); e=json.load(open(EX)); h.update(caps=e['caps'],walls=e['walls'])
-def r(o): return round(o,5) if isinstance(o,float) else [r(x) for x in o] if isinstance(o,list) else {k:r(v) for k,v in o.items()} if isinstance(o,dict) else o
-s=['<script type="text/plain" id="d-head">'+json.dumps(r(h),separators=(',',':')).replace('</','<\\/')+'</script>']
-for k in('s_head','t_head'): s.append(f'<script type="text/plain" id="d-{k}">'+json.dumps(r(json.load(open(f'{DATA}/{k}.json'))),separators=(',',':')).replace('</','<\\/')+'</script>')
-for f in sorted(os.listdir(DATA)):
-    n,x=os.path.splitext(f)
-    if x in('.webp','.bin'): s.append(f'<script type="text/plain" id="d-{n}">'+base64.b64encode(open(DATA+'/'+f,'rb').read()).decode()+'</script>')
-# after each block of data, a one-line script tells the loading screen how much of the page has arrived (DL in shell.html)
-tot=sum(map(len,s));done=0;sp=[]
-for b in s: done+=len(b);sp+=[b,f'<script>DL({done/tot:.3f})</script>']
-s=sp
-app='\n'.join(open(D+'/'+f).read() for f in('gfx.js','app.js','site.js','ui.js'))
-o=open(D+'/shell.html').read().replace('<!--DATA-->','\n'.join(s)).replace('/*THREE*/',three.replace('\\','\\')).replace('/*APP*/',app)
-open(OUT,'w').write(o); print(OUT,round(len(o)/1e6,1),'MB')
+"""Joins the viewer, three.js and the packed house into one index.html that works without internet.
+
+Usage: python3 build.py <packed folder> <packed_extras.json> <three.module.min.js> <output.html>
+(build.sh calls it with the right paths.)
+"""
+import base64
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# The source files share one scope, as if they were a single script. A file may use functions from any other file,
+# but a table or value has to come after the ones it is made from, so the order matters.
+SOURCES = """
+    core rooms decode shaders geometry scene sun reflections
+    state walking floors visibility doors daylight views camera loop lift
+    building building-draw building-camera picker dive ground-floor
+    messages minimap route tour dollhouse menus input start
+""".split()
+
+
+def read(path, mode='r'):
+    with open(path, mode) as f:
+        return f.read()
+
+
+def three_as_script(path):
+    """three.js ships as a module, which a page opened from disk cannot load. Wrap it so it becomes the global THREE."""
+    code = read(path)
+    start = code.rindex('export{')
+    names = [n.split(' as ') if ' as ' in n else [n, n] for n in code[start + 7:code.rindex('}')].split(',')]
+    exports = ','.join(f'{public.strip()}:{private.strip()}' for private, public in names)
+    script = 'var THREE=(()=>{' + code[:start] + ';return{' + exports + '}})();'
+    assert 'import.meta' not in script and not re.search(r'\bimport\s*[{*"\']', script)
+    return script.replace('</script', '<\\/script')
+
+
+def rounded(value):
+    """Five decimals are plenty for feet; it keeps the page smaller."""
+    if isinstance(value, float):
+        return round(value, 5)
+    if isinstance(value, list):
+        return [rounded(v) for v in value]
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    return value
+
+
+def data_block(name, text):
+    return f'<script type="text/plain" id="d-{name}">{text}</script>'
+
+
+def json_block(name, value):
+    return data_block(name, json.dumps(rounded(value), separators=(',', ':')).replace('</', '<\\/'))
+
+
+def house_data(packed, extras_file):
+    """Every packed file as a text block. After each block, DL() tells the loading screen how much has arrived."""
+    head, extras = json.loads(read(f'{packed}/head.json')), json.loads(read(extras_file))
+    head.update(caps=extras['caps'], walls=extras['walls'])
+    blocks = [json_block('head', head)]
+    blocks += [json_block(k, json.loads(read(f'{packed}/{k}.json'))) for k in ('s_head', 't_head')]
+    for name, ext in (os.path.splitext(f) for f in sorted(os.listdir(packed))):
+        if ext in ('.webp', '.bin'):
+            blocks.append(data_block(name, base64.b64encode(read(f'{packed}/{name}{ext}', 'rb')).decode()))
+    total, done, out = sum(map(len, blocks)), 0, []
+    for block in blocks:
+        done += len(block)
+        out += [block, f'<script>DL({done / total:.3f})</script>']
+    return '\n'.join(out)
+
+
+def main():
+    packed, extras, three, target = sys.argv[1:5]
+    app = '\n'.join(read(f'{HERE}/src/{name}.js') for name in SOURCES)
+    page = read(f'{HERE}/shell.html')
+    for mark, content in (('<!--DATA-->', house_data(packed, extras)), ('/*THREE*/', three_as_script(three)), ('/*APP*/', app)):
+        assert mark in page, f'{mark} is missing from shell.html'
+        page = page.replace(mark, content)
+    with open(target, 'w') as f:
+        f.write(page)
+    print(target, round(len(page) / 1e6, 1), 'MB')
+
+
+if __name__ == '__main__':
+    main()
